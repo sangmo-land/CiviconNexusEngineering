@@ -1,4 +1,4 @@
-import{r as Yr,j as ec}from"./app-Dua9H8DE.js";/**
+import{r as Yr,j as ec}from"./app-Bk7qqv2g.js";/**
  * @license
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT

@@ -67,6 +67,14 @@ export default function Layout({ children }: { children: ReactNode }) {
     // Close the menu on navigation and lock scroll while it's open.
     useEffect(() => router.on('navigate', () => setOpen(false)), []);
     useEffect(() => {
+        const desktop = window.matchMedia('(min-width: 68rem)');
+        const closeOnDesktop = (event: MediaQueryListEvent) => {
+            if (event.matches) setOpen(false);
+        };
+        desktop.addEventListener('change', closeOnDesktop);
+        return () => desktop.removeEventListener('change', closeOnDesktop);
+    }, []);
+    useEffect(() => {
         document.documentElement.style.overflow = open ? 'hidden' : '';
         return () => { document.documentElement.style.overflow = ''; };
     }, [open]);
@@ -166,7 +174,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                     </div>
 
                     <div>
-                        <h2>Pages</h2>
+                        <h2>Explore</h2>
                         <ul>
                             {navLinks.map((link) => <li key={link.href}><Link href={link.href}>{link.label}</Link></li>)}
                             <li><Link href="/quote-request">Request a quote</Link></li>

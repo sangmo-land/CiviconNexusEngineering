@@ -7,8 +7,8 @@
         <title inertia>{{ config('app.name', 'Civicon Nexus Engineering') }}</title>
 
         <!-- SEO Base Meta Tags -->
-        <meta name="theme-color" content="#14202e">
-        <meta name="msapplication-TileColor" content="#14202e">
+        <meta name="theme-color" content="#102438">
+        <meta name="msapplication-TileColor" content="#102438">
         <meta name="application-name" content="Civicon Nexus Engineering">
         <meta name="apple-mobile-web-app-title" content="Civicon Nexus">
         <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,11 +25,10 @@
         <!-- Google Site Verification (replace with your actual verification code) -->
         {{-- <meta name="google-site-verification" content="YOUR_GOOGLE_VERIFICATION_CODE" /> --}}
 
-        <!-- Fonts: Barlow (text) + Barlow Semi Condensed (headings) -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link
-            href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@600;700&display=swap"
+            href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..800&amp;family=Instrument+Serif:ital@1&amp;family=Manrope:wght@500..800&amp;display=swap"
             rel="stylesheet">
 
         <!-- Scripts -->

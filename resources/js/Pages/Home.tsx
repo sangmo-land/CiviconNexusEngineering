@@ -1,7 +1,7 @@
 ﻿import { Link } from '@inertiajs/react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import SEOHead from '@/Components/SEOHead';
-import { Arrow, CTA, Media, PHONE, PHONE_HREF, PhoneIcon, Reveal, WHATSAPP_URL, WhatsAppIcon, storageUrl } from '@/Components/ui';
+import { Arrow, CTA, Media, Reveal, WHATSAPP_URL, WhatsAppIcon, storageUrl } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
 import type { Meta, Project, ProjectImage, Service } from '@/types';
 
@@ -14,10 +14,9 @@ interface HomeProps {
 }
 
 const fallbackServices = [
-    { title: 'Structural engineering', description: 'Analysis and design of reinforced-concrete structures for homes, apartment buildings and commercial projects.' },
-    { title: 'Construction management', description: 'Planning, site supervision and coordination so the building is built as designed.' },
-    { title: 'Site planning', description: 'Site analysis and layout before anything is built.' },
-    { title: 'House plans', description: 'Ready-made residential plans, or a plan drawn for your plot.' },
+    { title: 'Structural engineering', description: 'Reinforced-concrete design for homes, apartment buildings and commercial projects.' },
+    { title: 'Construction management', description: 'Planning, coordination and on-site supervision throughout the build.' },
+    { title: 'Site planning', description: 'Understand your plot and establish a site layout before construction begins.' },
 ];
 
 type Shot = { image: ProjectImage; project: Project };
@@ -43,56 +42,46 @@ function interleave(projects: Project[], from: number, limit: number): Shot[] {
 /* ------------------------------------------------------------------ hero */
 
 function Hero({ projects }: { projects: Project[] }) {
-    const withPhotos = projects.filter((p) => p.images?.length);
-    const main = withPhotos[0] ? { image: withPhotos[0].images[0], project: withPhotos[0] } : null;
-    const side = interleave(withPhotos, 1, 2);
-    const sites = Array.from(new Set(projects.filter((p) => p.is_ongoing).map((p) => p.location.split(',')[0].trim()))).slice(0, 4);
+    const project = projects.find((item) => item.images?.length);
+    const cover = project?.images[0];
+    const coverUrl = storageUrl(cover?.image_path);
+    const [failedUrl, setFailedUrl] = useState('');
+    const showProject = project && coverUrl && coverUrl !== failedUrl;
 
     return (
         <section className="hero" aria-labelledby="hero-title">
-            <div className="wrap hero-grid">
+            <div className="hero-image">
+                {showProject ? (
+                    <img key={coverUrl} src={coverUrl} alt={cover?.caption ?? project.title} fetchPriority="high" onError={() => setFailedUrl(coverUrl)} />
+                ) : (
+                    <picture>
+                        <source media="(max-width: 40rem)" srcSet="/images/infrastructure-hero-small.webp" />
+                        <img src="/images/infrastructure-hero.webp" alt="Cable-stayed bridge at sunset" fetchPriority="high" />
+                    </picture>
+                )}
+            </div>
+            <div className="wrap hero-inner">
                 <div className="hero-copy">
-                    <p className="eyebrow">Civil engineering &amp; construction · Yaoundé</p>
+                    <p className="eyebrow">Civil engineering &amp; construction</p>
                     <h1 id="hero-title" className="hero-title">
-                        We design and build <span className="hl">solid buildings</span> in Cameroon.
+                        Built on sound <em>engineering.</em>
                     </h1>
                     <p className="hero-lede">
-                        Structural design, construction management and site supervision for homes, apartment buildings and
-                        commercial projects — from the soil study to the roof.
+                        We design and build homes, apartment buildings and commercial spaces in Yaoundé and across Cameroon.
                     </p>
                     <div className="hero-actions">
-                        <Link className="btn btn-signal" href="/quote-request">Request a quote <Arrow /></Link>
-                        <a className="btn btn-ghost" href={PHONE_HREF}><PhoneIcon /> {PHONE}</a>
+                        <Link className="btn btn-signal" href="/quote-request">Request a quote</Link>
+                        <Link className="btn btn-ghost on-dark" href="/projects">View our projects</Link>
                     </div>
                     <a className="hero-wa" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                        <WhatsAppIcon size={18} /> Or message us on WhatsApp — English or French
+                        <WhatsAppIcon size={17} /> WhatsApp · English or French
                     </a>
-                    {sites.length > 0 && (
-                        <p className="hero-sites">
-                            <span className="live-dot" aria-hidden="true" /> On site now: {sites.join(' · ')}
-                        </p>
-                    )}
                 </div>
-
-                {main ? (
-                    <div className={`hero-photos ${side.length ? '' : 'hero-photos-single'}`}>
-                        <Link href={`/projects/${main.project.slug}`} className="hero-photo hero-photo-main">
-                            <img src={storageUrl(main.image.image_path)} alt={main.image.caption ?? main.project.title} fetchPriority="high" />
-                            <span className="photo-cap">{main.project.title} — {main.project.location}</span>
-                        </Link>
-                        {side.map((s) => (
-                            <Link key={s.image.id} href={`/projects/${s.project.slug}`} className="hero-photo">
-                                <img src={storageUrl(s.image.image_path)} alt={s.image.caption ?? `On site: ${s.project.title}`} loading="eager" />
-                                <span className="photo-cap">On site · {s.project.location.split(',')[0]}</span>
-                            </Link>
-                        ))}
-                    </div>
-                ) : (
-                    <div className="hero-photos hero-photos-single">
-                        <div className="hero-photo hero-photo-main">
-                            <img src="/images/infrastructure-hero.webp" alt="" fetchPriority="high" />
-                        </div>
-                    </div>
+                {showProject && (
+                    <Link href={`/projects/${project.slug}`} className="hero-caption">
+                        <span>{project.title}</span>
+                        <small>{project.location}</small>
+                    </Link>
                 )}
             </div>
         </section>
@@ -131,8 +120,8 @@ function Projects({ projects }: { projects: Project[] }) {
             <div className="wrap">
                 <div className="sec-head">
                     <div>
-                        <p className="eyebrow">Our projects</p>
-                        <h2 id="work-title" className="h-sec">Buildings we are designing and building</h2>
+                        <p className="eyebrow">Portfolio</p>
+                        <h2 id="work-title" className="h-sec">Selected projects</h2>
                     </div>
                     <Link href="/projects" className="link-arrow">All projects <Arrow size={16} /></Link>
                 </div>
@@ -189,18 +178,18 @@ function SitePhotos({ projects }: { projects: Project[] }) {
 
 function Services({ services }: { services: { title: string; description: string; href: string }[] }) {
     return (
-        <section className="sec" aria-labelledby="services-title">
+        <section className="sec home-services" aria-labelledby="services-title">
             <div className="wrap">
                 <div className="sec-head">
                     <div>
-                        <p className="eyebrow">Services</p>
-                        <h2 id="services-title" className="h-sec">What we do</h2>
+                        <p className="eyebrow">Our services</p>
+                        <h2 id="services-title" className="h-sec">From design to site</h2>
                     </div>
                     <Link href="/services" className="link-arrow">All services <Arrow size={16} /></Link>
                 </div>
-                <div className="svc-grid">
+                <div className="svc-grid home-svc-grid">
                     {services.map((s, i) => (
-                        <Reveal key={s.title} delay={(i % 2) * 0.05}>
+                        <Reveal key={s.href + s.title} delay={(i % 3) * 0.06}>
                             <Link href={s.href} className="svc">
                                 <h3>{s.title}</h3>
                                 <p>{s.description}</p>
@@ -209,6 +198,21 @@ function Services({ services }: { services: { title: string; description: string
                         </Reveal>
                     ))}
                 </div>
+            </div>
+        </section>
+    );
+}
+
+function HousePlans() {
+    return (
+        <section className="home-plans" aria-labelledby="home-plans-title">
+            <div className="wrap home-plans-inner">
+                <div>
+                    <p className="eyebrow">House plans</p>
+                    <h2 id="home-plans-title" className="h-sec">Find a plan for your home</h2>
+                    <p className="lede mt-4">Compare residential designs, from bedroom counts to floor area and number of storeys.</p>
+                </div>
+                <Link href="/plans" className="btn btn-ink">Browse house plans</Link>
             </div>
         </section>
     );
@@ -259,10 +263,11 @@ export default function Home({ meta, featuredServices, featuredProjects }: HomeP
         <Layout>
             <SEOHead meta={meta} />
             <Hero projects={featuredProjects} />
+            <Services services={services} />
             {featuredProjects.length > 0 && <Projects projects={featuredProjects} />}
             <SitePhotos projects={featuredProjects} />
-            <Services services={services} />
             <Process />
+            <HousePlans />
             <CTA />
         </Layout>
     );
