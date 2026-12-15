@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
 use Inertia\Inertia;
@@ -13,6 +14,7 @@ class HomeController extends Controller
     {
         $featuredServices = Service::featured()->take(6)->get();
         $featuredProjects = Project::featured()->with('images')->take(6)->get();
+        $latestPosts = Post::published()->latest('published_at')->take(3)->get(['id', 'title', 'slug', 'excerpt', 'published_at']);
 
         return Inertia::render('Home', [
             'meta' => [
@@ -76,6 +78,7 @@ class HomeController extends Controller
             ],
             'featuredServices' => $featuredServices,
             'featuredProjects' => $featuredProjects,
+            'latestPosts' => $latestPosts,
         ]);
     }
 }

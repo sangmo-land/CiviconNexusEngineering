@@ -54,7 +54,7 @@ export default function ProjectShow({ meta, project }: ProjectShowProps) {
                 )}
                 <div className="wrap phero-inner">
                     <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Projects', href: '/projects' }, { label: title }]} />
-                    <p className="kicker">{project.project_type}</p>
+                    <p className="caps">{project.project_type}</p>
                     <h1 id="project-title" className="h1">{title}</h1>
                     <p className="lede">{project.location}</p>
                 </div>
@@ -68,7 +68,7 @@ export default function ProjectShow({ meta, project }: ProjectShowProps) {
                 <section className="sec" aria-labelledby="about-title">
                     <div className="wrap detail-grid">
                         <div>
-                            <p className="kicker">The project</p>
+                            <p className="caps">The project</p>
                             <h2 id="about-title" className="h2 mt-3">About this building</h2>
                             <div className="prose mt-6" dangerouslySetInnerHTML={{ __html: project.description }} />
                         </div>
@@ -88,11 +88,11 @@ export default function ProjectShow({ meta, project }: ProjectShowProps) {
             )}
 
             {photos.length > 0 && (
-                <section className="sec sec-alt" aria-labelledby="photos-title">
+                <section className="sec bg-paper" aria-labelledby="photos-title">
                     <div className="wrap">
                         <div className="sec-head">
                             <div>
-                                <p className="kicker">Gallery</p>
+                                <p className="caps">Gallery</p>
                                 <h2 id="photos-title" className="h2">Design and site photos</h2>
                                 <p>{photos.length} images, in the order they were added. Select one to enlarge it.</p>
                             </div>

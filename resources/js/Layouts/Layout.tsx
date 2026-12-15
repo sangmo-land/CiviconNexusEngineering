@@ -18,29 +18,32 @@ function current(path: string, href: string) {
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
-    const { url } = usePage();
+    const { url, component } = usePage();
     const path = url.split('?')[0];
     const [open, setOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
     const menuButton = useRef<HTMLButtonElement>(null);
 
+    // Public pages open on a dark image or band, so the header sits transparently over it
+    // and turns solid on scroll. The internal Site Work screens (apart from its index) keep
+    // a solid header in the page flow.
+    const overlay = !component.startsWith('SiteWork/') || component === 'SiteWork/Index';
+
     useEffect(() => router.on('navigate', () => setOpen(false)), []);
+    useEffect(() => {
+        const onScroll = () => setScrolled(window.scrollY > 40);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
 
     return (
         <>
             <a className="skip-link" href="#main">Skip to content</a>
 
-            <div className="topbar">
-                <div className="wrap">
-                    <span>{OFFICE}<span className="topbar-hide"> · Mon–Fri 08:00–18:00, Sat 09:00–14:00</span></span>
-                    <span className="flex gap-5">
-                        <a href={PHONE_HREF}>{PHONE}</a>
-                        <a href={`mailto:${EMAIL}`} className="topbar-hide">{EMAIL}</a>
-                    </span>
-                </div>
-            </div>
-
             <header
-                className="hdr"
+                className={`hdr ${overlay ? 'hdr-overlay' : ''}`}
+                data-solid={!overlay || scrolled || open}
                 onKeyDown={(e) => {
                     if (e.key === 'Escape' && open) {
                         setOpen(false);
@@ -63,7 +66,8 @@ export default function Layout({ children }: { children: ReactNode }) {
                         ))}
                     </nav>
 
-                    <Link href="/quote-request" className="btn btn-primary btn-sm hdr-cta">Request a quote</Link>
+                    <a href={PHONE_HREF} className="hdr-phone">{PHONE}</a>
+                    <Link href="/quote-request" className="btn btn-primary btn-sm hdr-cta">Get a quote</Link>
 
                     <button
                         ref={menuButton}
@@ -88,7 +92,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                         </ul>
                         <div className="menu-contact">
                             <Link href="/quote-request" className="btn btn-primary btn-block">Request a quote</Link>
-                            <a href={PHONE_HREF} className="btn btn-line btn-block"><PhoneIcon /> {PHONE}</a>
+                            <a href={PHONE_HREF} className="btn btn-line-light btn-block"><PhoneIcon /> {PHONE}</a>
                         </div>
                     </div>
                 </div>

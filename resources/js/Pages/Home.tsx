@@ -1,135 +1,140 @@
 ﻿import { Link } from '@inertiajs/react';
+import { useRef } from 'react';
+import HeroSlides, { type Slide } from '@/Components/HeroSlides';
 import ProjectCard from '@/Components/ProjectCard';
 import SEOHead from '@/Components/SEOHead';
-import {
-    Arrow,
-    ClipboardIcon,
-    CraneIcon,
-    FoundationIcon,
-    FrameIcon,
-    PHONE,
-    PHONE_HREF,
-    ReachUs,
-    cleanTitle,
-    photosInOrder,
-    storageUrl,
-} from '@/Components/ui';
+import { Arrow, ReachUs, formatDate } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
-import type { Meta, Project, ProjectImage, Service } from '@/types';
+import type { Meta, Post, Project, Service } from '@/types';
 
 interface HomeProps {
     meta: Meta;
     featuredServices: Service[];
     featuredProjects: Project[];
+    latestPosts?: Pick<Post, 'id' | 'title' | 'slug' | 'excerpt' | 'published_at'>[];
 }
-
-const capabilities = [
-    { Icon: FrameIcon, title: 'Structural design', text: 'Reinforced-concrete frames calculated for your building and your site.' },
-    { Icon: FoundationIcon, title: 'Foundations', text: 'Foundation design matched to the ground conditions on your plot.' },
-    { Icon: CraneIcon, title: 'Construction', text: 'We build the structure with our own site team.' },
-    { Icon: ClipboardIcon, title: 'Supervision', text: 'Planning, coordination and quality checks through the build.' },
-];
 
 const steps = [
     ['Site visit', 'We see the plot, the access and the ground, and agree with you what you want to build.'],
-    ['Design', 'Plans, 3D renders and the structural calculations for the frame and foundations.'],
-    ['Quote', 'A costed estimate of materials and labour, so you can plan your budget and phases.'],
-    ['Build', 'We build or supervise the works, and photograph progress on site as it goes up.'],
+    ['Design', 'Plans, 3D renders and the structural calculations for the frame and the foundations.'],
+    ['Quote', 'A costed estimate of materials and labour, so you can plan your budget and build in phases.'],
+    ['Build', 'We build or supervise the works, and photograph the progress on site as it goes up.'],
 ];
 
-/** Spread across projects: the latest photo of each, then the one before, … */
-function latestSitePhotos(projects: Project[], limit: number) {
-    const lists = projects.map((p) => photosInOrder(p).slice(1).reverse());
-    const out: { image: ProjectImage; project: Project }[] = [];
-    for (let i = 0; out.length < limit && lists.some((l) => l[i]); i++) {
-        lists.forEach((l, k) => { if (l[i] && out.length < limit) out.push({ image: l[i], project: projects[k] }); });
-    }
-    return out;
+/** Link a slide to the project at that location, if it is published. */
+function projectAt(projects: Project[], place: string) {
+    const p = projects.find((x) => x.location?.toLowerCase().includes(place.toLowerCase()));
+    return p ? `/projects/${p.slug}` : '/projects';
 }
 
-export default function Home({ meta, featuredServices, featuredProjects }: HomeProps) {
-    const live = featuredProjects.filter((p) => p.is_ongoing).length;
-    const sitePhotos = latestSitePhotos(featuredProjects, 6);
+export default function Home({ meta, featuredServices, featuredProjects, latestPosts = [] }: HomeProps) {
+    const scroller = useRef<HTMLDivElement>(null);
+    const scroll = (dir: number) => scroller.current?.scrollBy({ left: dir * scroller.current.clientWidth * 0.9, behavior: 'smooth' });
+
+    const slides: Slide[] = [
+        {
+            src: '/images/slide-mbalgong.webp',
+            srcSmall: '/images/slide-mbalgong-sm.webp',
+            alt: 'Design render of a four-storey apartment building in Mbalgong, Yaoundé',
+            place: 'Mbalgong, Yaoundé',
+            label: 'G+3 apartment building',
+            href: projectAt(featuredProjects, 'Mbalgong'),
+        },
+        {
+            src: '/images/slide-essazock.webp',
+            srcSmall: '/images/slide-essazock-sm.webp',
+            alt: 'Block walls of a duplex rising on site in Essazock, Yaoundé',
+            place: 'Essazock, Yaoundé',
+            label: 'Duplex, on site',
+            href: projectAt(featuredProjects, 'Essazock'),
+        },
+        {
+            src: '/images/slide-mbalgong-front.webp',
+            srcSmall: '/images/slide-mbalgong-front-sm.webp',
+            alt: 'Front elevation render of the Mbalgong apartment building',
+            place: 'Mbalgong, Yaoundé',
+            label: 'G+3 apartment building, front elevation',
+            href: projectAt(featuredProjects, 'Mbalgong'),
+        },
+    ];
 
     return (
         <Layout>
             <SEOHead meta={meta} />
 
-            {/* ---------------------------------------------------------- hero */}
-            <section className="hero" aria-labelledby="hero-title">
-                <div className="hero-media">
-                    <picture>
-                        <source media="(max-width: 48rem)" srcSet="/images/hero-mbalgong-sm.webp" />
-                        <img src="/images/hero-mbalgong.webp" alt="Design render of a four-storey apartment building in Mbalgong, Yaoundé" fetchPriority="high" />
-                    </picture>
+            {/* ------------------------------------------------ hero (Mortenson) */}
+            <HeroSlides slides={slides}>
+                <p className="caps">Design · Engineering · Construction</p>
+                <h1>Designed by engineers. Built to last.</h1>
+                <div className="hero-actions">
+                    <Link href="/quote-request" className="btn btn-primary">Request a quote</Link>
+                    <Link href="/projects" className="btn btn-line-light">Our projects</Link>
                 </div>
-                <div className="wrap hero-inner">
-                    <p className="kicker">Civil engineering &amp; construction · Yaoundé</p>
-                    <h1 id="hero-title">Design and construction of homes and apartment buildings</h1>
-                    <p className="lede">
-                        One team of civil engineers for the plans, the structural calculations and the construction — from the empty plot to the finished building.
-                    </p>
-                    <div className="hero-actions">
-                        <Link href="/quote-request" className="btn btn-primary">Request a quote <Arrow /></Link>
-                        <Link href="/projects" className="btn btn-line-light">See our projects</Link>
-                    </div>
-                    <div className="hero-foot">
-                        <span>Call or WhatsApp <a href={PHONE_HREF}>{PHONE}</a> · English and French</span>
-                        <span>Pictured: G+3 apartment building, Mbalgong — our design, completed 2025</span>
+            </HeroSlides>
+
+            {/* ------------------------------------------------ dark collage (Mortenson) */}
+            <section className="sec bg-char" aria-labelledby="intro-title">
+                <div className="wrap collage">
+                    <h2 id="intro-title" className="collage-head">
+                        Together with our clients, we design and build <span className="accent-blue">homes and apartment buildings across Yaoundé</span>
+                    </h2>
+                    <figure className="collage-small">
+                        <img src="/images/worker-wall.webp" alt="A member of our site team laying block walls" loading="lazy" width={900} height={675} />
+                    </figure>
+                    <figure className="collage-big">
+                        <img src="/images/frame-mbalgong.webp" alt="3D structural model of a four-storey reinforced-concrete frame" loading="lazy" width={1400} height={787} />
+                    </figure>
+                    <div className="collage-text">
+                        <p>
+                            Civicon Nexus Engineering is a civil engineering and construction company at Rond Point Express, Yaoundé.
+                            We draw the plans, calculate the structure and build it — so one team is responsible for your building from the first site visit to the finished structure.
+                        </p>
+                        <Link href="/services" className="btn btn-line-light">Our services ↗</Link>
                     </div>
                 </div>
             </section>
 
-            {/* ---------------------------------------------------------- capabilities */}
-            <section className="caps" aria-label="What we do">
-                <div className="wrap caps-grid">
-                    {capabilities.map(({ Icon, title, text }) => (
-                        <div key={title} className="cap">
-                            <span className="cap-icon"><Icon /></span>
-                            <h3>{title}</h3>
-                            <p>{text}</p>
-                        </div>
-                    ))}
-                </div>
-            </section>
-
-            {/* ---------------------------------------------------------- projects */}
+            {/* ------------------------------------------------ projects (Mortenson) */}
             {featuredProjects.length > 0 && (
-                <section className="sec sec-alt" aria-labelledby="work-title">
+                <section className="sec bg-grey" aria-labelledby="work-title">
                     <div className="wrap">
                         <div className="sec-head">
                             <div>
-                                <p className="kicker">Our projects</p>
-                                <h2 id="work-title" className="h2">Buildings we design and build</h2>
-                                <p>
-                                    Residential and apartment buildings around Yaoundé
-                                    {live > 0 && <>, {live} of them under construction now</>}.
-                                </p>
+                                <h2 id="work-title" className="h2">Seeing is believing</h2>
+                                <p>Every project shows its design and the photos taken on site as the building goes up — so you can judge our work for yourself.</p>
                             </div>
-                            <Link href="/projects" className="btn btn-line">All projects</Link>
+                            <div className="flex items-center gap-4">
+                                {featuredProjects.length > 3 && (
+                                    <div className="scroll-btns">
+                                        <button type="button" onClick={() => scroll(-1)} aria-label="Previous projects"><Arrow className="rotate-180" /></button>
+                                        <button type="button" onClick={() => scroll(1)} aria-label="Next projects"><Arrow /></button>
+                                    </div>
+                                )}
+                                <Link href="/projects" className="btn btn-dark">View our projects</Link>
+                            </div>
                         </div>
-                        <div className="pgrid">
+                        <div className="pscroll" ref={scroller}>
                             {featuredProjects.map((p) => <ProjectCard key={p.id} project={p} />)}
                         </div>
                     </div>
                 </section>
             )}
 
-            {/* ---------------------------------------------------------- engineering */}
-            <section className="sec" aria-labelledby="eng-title">
+            {/* ------------------------------------------------ services (Brightstone) */}
+            <section className="sec bg-paper" aria-labelledby="svc-title">
                 <div className="wrap feature">
-                    <figure className="feature-media">
-                        <img src="/images/frame-mbalgong.webp" alt="3D structural model of a reinforced-concrete frame, four storeys" loading="lazy" width={1400} height={787} />
-                        <figcaption>Structural model of the Mbalgong building, before construction</figcaption>
+                    <figure className="framed">
+                        <img src="/images/slide-mbalgong-front-sm.webp" alt="Front elevation render of the Mbalgong apartment building" loading="lazy" width={1100} height={619} />
                     </figure>
                     <div>
-                        <p className="kicker">Engineering first</p>
-                        <h2 id="eng-title" className="h2 mt-3">Every building starts as a calculated structure</h2>
-                        <p className="lede mt-4">
-                            Before a block is laid we model the frame, size the columns, beams and slabs, and design foundations for the ground on your plot. Then we build what we calculated.
-                        </p>
+                        <p className="caps" style={{ color: 'var(--blue-ink)' }}>Our services</p>
+                        <h2 id="svc-title" className="h2 mt-4" style={{ fontWeight: 500 }}>
+                            Engineering you can <span className="accent">build on.</span>
+                        </h2>
+                        <div className="ornament" aria-hidden="true" />
+                        <p className="lede">From the structural design to the last concrete pour, we can take on the whole project or the part you need.</p>
                         {featuredServices.length > 0 && (
-                            <ul className="svc-list">
+                            <ul className="svc-list mt-8">
                                 {featuredServices.map((s) => (
                                     <li key={s.id}>
                                         <Link href={`/services/${s.slug}`}>
@@ -146,14 +151,26 @@ export default function Home({ meta, featuredServices, featuredProjects }: HomeP
                 </div>
             </section>
 
-            {/* ---------------------------------------------------------- process */}
-            <section className="sec sec-alt" aria-labelledby="steps-title">
+            {/* ------------------------------------------------ photo band (McCarthy) */}
+            <section className="band" aria-labelledby="team-title">
+                <img src="/images/team-site.webp" alt="" loading="lazy" />
+                <div className="wrap">
+                    <div className="band-inner">
+                        <p className="caps">On site</p>
+                        <h2 id="team-title" className="h2 h-light">A site team <strong>focused on your building</strong></h2>
+                        <p>Our engineers and builders work on the plot, not just on paper — setting out, formwork, reinforcement and concrete, checked as the work goes up.</p>
+                        <Link href="/quote-request" className="btn btn-primary">Start your project</Link>
+                    </div>
+                </div>
+            </section>
+
+            {/* ------------------------------------------------ process */}
+            <section className="sec" aria-labelledby="steps-title">
                 <div className="wrap">
                     <div className="sec-head">
                         <div>
-                            <p className="kicker">How we work</p>
-                            <h2 id="steps-title" className="h2">From your plot to the finished building</h2>
-                            <p>You can bring us in at any step — for the whole project, or just the design or the supervision.</p>
+                            <p className="caps">How we work</p>
+                            <h2 id="steps-title" className="h2 h-light">From your plot <strong>to the finished building</strong></h2>
                         </div>
                     </div>
                     <ol className="steps">
@@ -167,22 +184,24 @@ export default function Home({ meta, featuredServices, featuredProjects }: HomeP
                 </div>
             </section>
 
-            {/* ---------------------------------------------------------- on site */}
-            {sitePhotos.length >= 3 && (
-                <section className="sec" aria-labelledby="site-title">
+            {/* ------------------------------------------------ advice (Arup) */}
+            {latestPosts.length > 0 && (
+                <section className="sec bg-paper" aria-labelledby="advice-title">
                     <div className="wrap">
                         <div className="sec-head">
                             <div>
-                                <p className="kicker">On site</p>
-                                <h2 id="site-title" className="h2">Recent progress from our sites</h2>
+                                <p className="caps">Advice</p>
+                                <h2 id="advice-title" className="h2">Building in Cameroon, explained</h2>
                             </div>
-                            <Link href="/projects" className="link-more">All project photos <Arrow size={16} /></Link>
+                            <Link href="/blog" className="link-more">All articles <Arrow size={16} /></Link>
                         </div>
-                        <div className="photo-grid">
-                            {sitePhotos.map(({ image, project }) => (
-                                <Link key={image.id} href={`/projects/${project.slug}`}>
-                                    <img src={storageUrl(image.image_path)} alt={image.caption ?? `${cleanTitle(project.title)}, ${project.location}`} loading="lazy" decoding="async" />
-                                    <span>{cleanTitle(project.title)}</span>
+                        <div className="acards">
+                            {latestPosts.map((post) => (
+                                <Link key={post.id} href={`/blog/${post.slug}`} className="acard">
+                                    <span className="caps">Article</span>
+                                    <h3>{post.title}</h3>
+                                    {post.excerpt && <p>{post.excerpt}</p>}
+                                    {post.published_at && <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>}
                                 </Link>
                             ))}
                         </div>

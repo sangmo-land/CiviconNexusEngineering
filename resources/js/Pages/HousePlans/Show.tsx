@@ -25,7 +25,7 @@ export default function HousePlanShow({ meta, housePlan }: HousePlanShowProps) {
         <Layout>
             <SEOHead meta={meta} />
 
-            <header className="phead phead-light">
+            <header className="phead">
                 <div className="wrap">
                     <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'House plans', href: '/plans' }, { label: housePlan.title }]} />
                     <div className="split">

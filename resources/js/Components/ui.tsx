@@ -198,39 +198,38 @@ export function ProjectFacts({ project }: { project: Project }) {
 
 /* ================================================================ get in touch */
 
+/** Closing contact block used at the foot of every public page. */
 export function ReachUs({
-    title = 'Planning a building? Talk to an engineer.',
-    text = 'Tell us where your plot is, what you want to build and when. An engineer will reply, in English or French.',
+    title,
+    text = 'Tell us where your plot is, what you want to build and when. An engineer will answer, in English or French.',
 }: {
     title?: string;
     text?: string;
 }) {
     return (
-        <section className="reach sec" aria-labelledby="reach-title">
-            <div className="wrap reach-grid">
+        <section className="talk sec" aria-labelledby="talk-title">
+            <div className="wrap talk-grid">
+                <h2 id="talk-title" className="talk-title">Let’s talk<span>.</span></h2>
                 <div>
-                    <p className="kicker" style={{ color: 'var(--orange)' }}>Get in touch</p>
-                    <h2 id="reach-title" className="h2 mt-3">{title}</h2>
-                    <p className="lede">{text}</p>
-                    <a href={PHONE_HREF} className="reach-phone"><PhoneIcon size={28} /> {PHONE}</a>
-                    <div className="reach-actions">
+                    {title && <p className="h3" style={{ color: 'var(--white)', marginBottom: '0.75rem' }}>{title}</p>}
+                    <p>{text}</p>
+                    <a href={PHONE_HREF} className="talk-phone">{PHONE}</a>
+                    <div className="talk-actions">
                         <Link href="/quote-request" className="btn btn-primary">Request a quote <Arrow /></Link>
                         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-line-light"><WhatsAppIcon /> WhatsApp</a>
                     </div>
-                </div>
-                <div className="reach-card">
-                    <dl>
+                    <dl className="talk-details">
                         <div>
                             <dt>Office</dt>
-                            <dd><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">{OFFICE}, Cameroon</a></dd>
+                            <dd><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">{OFFICE}</a></dd>
                         </div>
                         <div>
-                            <dt>Opening hours</dt>
-                            {HOURS.map(([d, h]) => <dd key={d}>{d}: {h}</dd>)}
+                            <dt>Hours</dt>
+                            <dd>Mon–Fri 08:00–18:00<br />Sat 09:00–14:00</dd>
                         </div>
                         <div>
                             <dt>Email</dt>
-                            <dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+                            <dd><a href={`mailto:${EMAIL}`}>{EMAIL.split('@')[0]}@<wbr />{EMAIL.split('@')[1]}</a></dd>
                         </div>
                     </dl>
                 </div>

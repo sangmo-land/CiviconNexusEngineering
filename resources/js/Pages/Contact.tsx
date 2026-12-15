@@ -26,7 +26,7 @@ export default function Contact({ meta, flash }: ContactProps) {
                 description="The quickest way to reach us is a call or a WhatsApp message. We answer in English or French."
             />
 
-            <section className="sec sec-alt">
+            <section className="sec bg-paper">
                 <div className="wrap detail-grid">
                     <div>
                         <div className="contact-tiles">

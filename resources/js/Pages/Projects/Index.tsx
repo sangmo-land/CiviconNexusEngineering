@@ -19,7 +19,7 @@ export default function ProjectsIndex({ meta, projects }: ProjectsIndexProps) {
                 description="Buildings we have designed, built or supervised in and around Yaoundé — each with its design and the photos taken on site."
             />
 
-            <section className="sec sec-alt">
+            <section className="sec bg-grey">
                 <div className="wrap">
                     {projects.data.length ? (
                         <div className="pgrid">

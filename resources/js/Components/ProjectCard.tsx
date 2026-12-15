@@ -1,16 +1,15 @@
 import { Link } from '@inertiajs/react';
 import { useState } from 'react';
-import { Arrow, cleanTitle, projectStatus, storageUrl } from '@/Components/ui';
+import { cleanTitle, projectStatus, storageUrl } from '@/Components/ui';
 import type { Project } from '@/types';
 
-/** A project as a card: its cover image (usually the design render), status, location and our role. */
+/** A project card: cover image with status, then location in small caps and the title. */
 export default function ProjectCard({ project, headingLevel = 'h3' }: { project: Project; headingLevel?: 'h2' | 'h3' }) {
     const Heading = headingLevel;
     const cover = project.images?.[0];
     const status = projectStatus(project);
     const title = cleanTitle(project.title);
     const [failed, setFailed] = useState(false);
-    const count = project.images?.length ?? 0;
 
     return (
         <Link href={`/projects/${project.slug}`} className="pcard">
@@ -23,12 +22,9 @@ export default function ProjectCard({ project, headingLevel = 'h3' }: { project:
                 <span className={`pill ${status.live ? 'pill-live' : ''}`}>{status.text}</span>
             </div>
             <div className="pcard-body">
-                <p className="pcard-meta">{project.project_type} · {project.location}</p>
+                <span className="caps">{project.location}</span>
                 <Heading>{title}</Heading>
                 {project.role && <p className="pcard-role">{project.role}</p>}
-                <span className="pcard-foot">
-                    View project <span className="inline-flex items-center gap-2 font-medium text-muted">{count > 0 && `${count} photos`} <Arrow size={16} /></span>
-                </span>
             </div>
         </Link>
     );

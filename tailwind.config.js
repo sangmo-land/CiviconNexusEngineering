@@ -18,13 +18,13 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Archivo', ...defaultTheme.fontFamily.sans],
-                display: ['Archivo', ...defaultTheme.fontFamily.sans],
+                sans: ['Barlow', ...defaultTheme.fontFamily.sans],
+                display: ['"Barlow Condensed"', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 paper: { DEFAULT: '#f6f4ef', 2: '#ece8df' },
-                ink: '#17202a',
-                muted: '#525c66',
+                ink: '#1d1a1b',
+                muted: '#5f5a57',
                 line: '#d9d4c9',
                 blue: { DEFAULT: '#1f6fd1', ink: '#1a5cae', tint: '#e6eef9' },
                 orange: { DEFAULT: '#f59e1b', ink: '#a85f00' },

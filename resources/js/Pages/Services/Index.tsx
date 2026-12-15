@@ -19,7 +19,7 @@ export default function ServicesIndex({ meta, services }: ServicesIndexProps) {
                 description="Hire us for the whole project, from the plot survey to the finished building, or for one part of it."
             />
 
-            <section className="sec sec-alt">
+            <section className="sec bg-paper">
                 <div className="wrap">
                     <div className="svc-cards">
                         {services.map((s) => (
@@ -35,12 +35,12 @@ export default function ServicesIndex({ meta, services }: ServicesIndexProps) {
 
             <section className="sec">
                 <div className="wrap feature">
-                    <figure className="feature-media">
+                    <figure className="framed">
                         <img src="/images/frame-mbalgong.webp" alt="3D structural model of a reinforced-concrete frame, four storeys" loading="lazy" width={1400} height={787} />
                         <figcaption>Structural model of the Mbalgong building, before construction</figcaption>
                     </figure>
                     <div>
-                        <p className="kicker">Not sure where to start?</p>
+                        <p className="caps">Not sure where to start?</p>
                         <h2 className="h2 mt-3">Describe your project and we’ll tell you what it needs</h2>
                         <p className="lede mt-4">Whether you have a plot and an idea, a set of plans to check, or a build that needs supervising — start with a short description.</p>
                         <div className="mt-8 flex flex-wrap gap-3">
