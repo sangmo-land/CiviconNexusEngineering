@@ -45,6 +45,24 @@ export function WhatsAppIcon({ size = 20 }: { size?: number }) {
     );
 }
 
+const icon = (d: ReactNode) =>
+    function Icon({ size = 24 }: { size?: number }) {
+        return (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {d}
+            </svg>
+        );
+    };
+
+/** Structural design: a column-and-beam frame. */
+export const FrameIcon = icon(<><path d="M4 21V4M20 21V4M4 8h16M4 14h16" /><path d="M4 8l6 6M20 8l-6 6" /></>);
+/** Foundations: a footing below ground level. */
+export const FoundationIcon = icon(<><path d="M2 12h20" strokeDasharray="2 2.5" /><path d="M10 3v12M14 3v12" /><path d="M6 15h12v5H6z" /></>);
+/** Construction: a tower crane. */
+export const CraneIcon = icon(<><path d="M6 21V3M3 21h6M6 5h15M6 3l4 2M17 5v5" /><path d="M15.5 10h3v2.5h-3z" /></>);
+/** Supervision: a checked clipboard. */
+export const ClipboardIcon = icon(<><path d="M9 4h6v3H9z" /><path d="M15 5h3v16H6V5h3" /><path d="M9 13l2 2 4-4" /></>);
+
 /* ================================================================ helpers */
 
 /**
@@ -154,50 +172,35 @@ export function Media({
     );
 }
 
-/* ================================================================ site signboard */
+/* ================================================================ project facts */
 
-/**
- * Project facts laid out like the signboard on a Cameroonian building site
- * (panneau de chantier): who the client is, who the engineer is, what is being
- * built and where. Every line comes from the project record.
- */
-export function SiteBoard({ project, heading = true, compact = false }: { project: Project; heading?: boolean; compact?: boolean }) {
+/** The record for one project: client, role, location, dates, status. All from the admin. */
+export function ProjectFacts({ project }: { project: Project }) {
     const status = projectStatus(project);
-    const rows: [string, string, ReactNode][] = [];
-    if (project.client) rows.push(["Maître d'ouvrage", 'Client', project.client]);
-    rows.push(["Maître d'œuvre", 'Engineer', COMPANY]);
-    if (project.role) rows.push(['Mission', 'Our role', project.role]);
-    if (project.location) rows.push(['Lieu', 'Location', project.location]);
-    if (project.start_year) rows.push(['Début des travaux', 'Started', project.start_year]);
+    const rows: [string, ReactNode][] = [];
+    if (project.client) rows.push(['Client', project.client]);
+    if (project.role) rows.push(['Our role', project.role]);
+    if (project.location) rows.push(['Location', project.location]);
+    if (project.start_year) rows.push(['Started', project.start_year]);
+    rows.push(['Status', <span className={`status ${status.live ? 'status-live' : ''}`}>{status.text}</span>]);
 
     return (
-        <div className={`board ${compact ? 'board-compact' : ''}`}>
-            {heading && (
-                <div className="board-head">
-                    <span>{cleanTitle(project.title)}</span>
-                    <img src="/images/logo.png" alt="" width={30} height={32} />
+        <dl className="facts">
+            {rows.map(([label, value]) => (
+                <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
                 </div>
-            )}
-            <dl>
-                {rows.map(([fr, en, value]) => (
-                    <div key={en}>
-                        <dt>{fr}<i>{en}</i></dt>
-                        <dd>{value}</dd>
-                    </div>
-                ))}
-            </dl>
-            <div className="board-foot">
-                <span className={`status ${status.live ? 'status-live' : 'status-done'}`}>{status.text}</span>
-            </div>
-        </div>
+            ))}
+        </dl>
     );
 }
 
 /* ================================================================ get in touch */
 
 export function ReachUs({
-    title = 'Tell us about your plot',
-    text = 'Call or message us with where the land is, what you want to build and roughly when. An engineer will answer — in English or French.',
+    title = 'Planning a building? Talk to an engineer.',
+    text = 'Tell us where your plot is, what you want to build and when. An engineer will reply, in English or French.',
 }: {
     title?: string;
     text?: string;
@@ -206,28 +209,31 @@ export function ReachUs({
         <section className="reach sec" aria-labelledby="reach-title">
             <div className="wrap reach-grid">
                 <div>
-                    <h2 id="reach-title" className="h2">{title}</h2>
-                    <p className="lede mt-4">{text}</p>
-                    <a href={PHONE_HREF} className="reach-phone"><PhoneIcon size={26} /> {PHONE}</a>
+                    <p className="kicker" style={{ color: 'var(--orange)' }}>Get in touch</p>
+                    <h2 id="reach-title" className="h2 mt-3">{title}</h2>
+                    <p className="lede">{text}</p>
+                    <a href={PHONE_HREF} className="reach-phone"><PhoneIcon size={28} /> {PHONE}</a>
                     <div className="reach-actions">
                         <Link href="/quote-request" className="btn btn-primary">Request a quote <Arrow /></Link>
                         <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-line-light"><WhatsAppIcon /> WhatsApp</a>
                     </div>
                 </div>
-                <dl className="reach-details">
-                    <div>
-                        <dt>Office</dt>
-                        <dd><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">{OFFICE}</a></dd>
-                    </div>
-                    <div>
-                        <dt>Opening hours</dt>
-                        {HOURS.map(([d, h]) => <dd key={d}>{d}: {h}</dd>)}
-                    </div>
-                    <div>
-                        <dt>Email</dt>
-                        <dd className="break-all"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
-                    </div>
-                </dl>
+                <div className="reach-card">
+                    <dl>
+                        <div>
+                            <dt>Office</dt>
+                            <dd><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">{OFFICE}, Cameroon</a></dd>
+                        </div>
+                        <div>
+                            <dt>Opening hours</dt>
+                            {HOURS.map(([d, h]) => <dd key={d}>{d}: {h}</dd>)}
+                        </div>
+                        <div>
+                            <dt>Email</dt>
+                            <dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+                        </div>
+                    </dl>
+                </div>
             </div>
         </section>
     );

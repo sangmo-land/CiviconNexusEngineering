@@ -29,6 +29,16 @@ export default function Layout({ children }: { children: ReactNode }) {
         <>
             <a className="skip-link" href="#main">Skip to content</a>
 
+            <div className="topbar">
+                <div className="wrap">
+                    <span>{OFFICE}<span className="topbar-hide"> · Mon–Fri 08:00–18:00, Sat 09:00–14:00</span></span>
+                    <span className="flex gap-5">
+                        <a href={PHONE_HREF}>{PHONE}</a>
+                        <a href={`mailto:${EMAIL}`} className="topbar-hide">{EMAIL}</a>
+                    </span>
+                </div>
+            </div>
+
             <header
                 className="hdr"
                 onKeyDown={(e) => {
@@ -40,10 +50,10 @@ export default function Layout({ children }: { children: ReactNode }) {
             >
                 <div className="wrap hdr-bar">
                     <Link href="/" className="brand" aria-label={`${COMPANY}, home`}>
-                        <img src="/images/logo.png" alt="" width={38} height={41} />
+                        <img src="/images/logo.png" alt="" width={44} height={48} />
                         <span>
                             <span className="brand-name">Civicon Nexus</span>
-                            <span className="brand-sub">Engineering · Yaoundé</span>
+                            <span className="brand-sub">Engineering &amp; Construction</span>
                         </span>
                     </Link>
 
@@ -53,7 +63,6 @@ export default function Layout({ children }: { children: ReactNode }) {
                         ))}
                     </nav>
 
-                    <a href={PHONE_HREF} className="hdr-phone"><PhoneIcon size={17} /> {PHONE}</a>
                     <Link href="/quote-request" className="btn btn-primary btn-sm hdr-cta">Request a quote</Link>
 
                     <button

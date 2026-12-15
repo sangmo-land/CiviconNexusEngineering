@@ -20,7 +20,7 @@ export default function HousePlansIndex({ meta, housePlans }: HousePlansIndexPro
                 description="Ready-made house designs you can download as a PDF. We can adapt any of them to your plot and budget, or draw one from scratch."
             />
 
-            <section className="sec">
+            <section className="sec sec-alt">
                 <div className="wrap">
                     {housePlans.data.length ? (
                         <div className="grid-cards">

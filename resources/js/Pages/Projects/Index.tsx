@@ -1,4 +1,4 @@
-import ProjectRow from '@/Components/ProjectRow';
+import ProjectCard from '@/Components/ProjectCard';
 import SEOHead from '@/Components/SEOHead';
 import { PageHeader, Pagination, ReachUs } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
@@ -10,26 +10,21 @@ interface ProjectsIndexProps {
 }
 
 export default function ProjectsIndex({ meta, projects }: ProjectsIndexProps) {
-    const live = projects.data.filter((p) => p.is_ongoing).length;
-
     return (
         <Layout>
             <SEOHead meta={meta} />
             <PageHeader
-                title="Projects"
+                title="Our projects"
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Projects' }]}
-                description={
-                    <>
-                        Buildings we have designed, built or supervised, with the photos taken on site.
-                        {live > 0 && <> {live} {live === 1 ? 'is' : 'are'} under construction now.</>}
-                    </>
-                }
+                description="Buildings we have designed, built or supervised in and around Yaoundé — each with its design and the photos taken on site."
             />
 
-            <section className="sec sec-white">
+            <section className="sec sec-alt">
                 <div className="wrap">
                     {projects.data.length ? (
-                        projects.data.map((p) => <ProjectRow key={p.id} project={p} headingLevel="h2" />)
+                        <div className="pgrid">
+                            {projects.data.map((p) => <ProjectCard key={p.id} project={p} headingLevel="h2" />)}
+                        </div>
                     ) : (
                         <p className="lede">Projects will be published here soon.</p>
                     )}

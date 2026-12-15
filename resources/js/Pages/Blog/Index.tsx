@@ -19,7 +19,7 @@ export default function BlogIndex({ meta, posts }: BlogIndexProps) {
                 description="Practical notes from our engineers on foundations, structure, permits and planning a build."
             />
 
-            <section className="sec">
+            <section className="sec sec-alt">
                 <div className="wrap">
                     {posts.data.length ? (
                         <ul className="post-list">

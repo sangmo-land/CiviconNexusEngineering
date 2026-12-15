@@ -14,39 +14,40 @@ export default function ServicesIndex({ meta, services }: ServicesIndexProps) {
         <Layout>
             <SEOHead meta={meta} />
             <PageHeader
-                title="Services"
+                title="Engineering and construction services"
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Services' }]}
                 description="Hire us for the whole project, from the plot survey to the finished building, or for one part of it."
             />
 
-            <section className="sec">
-                <div className="wrap svc-layout">
-                    <div>
-                        <h2 className="h2">Engineering and construction</h2>
-                        <p className="mt-3 muted">Not sure which you need? Describe your project and we’ll tell you where to start.</p>
-                        <p className="mt-6"><Link href="/quote-request" className="btn btn-primary">Describe your project <Arrow /></Link></p>
-                    </div>
-                    <ul className="svc-list">
+            <section className="sec sec-alt">
+                <div className="wrap">
+                    <div className="svc-cards">
                         {services.map((s) => (
-                            <li key={s.id}>
-                                <Link href={`/services/${s.slug}`}>
-                                    <h3>{s.title}</h3>
-                                    <p>{s.short_description}</p>
-                                    <Arrow size={20} />
-                                </Link>
-                            </li>
+                            <Link key={s.id} href={`/services/${s.slug}`} className="svc-card">
+                                <h2>{s.title}</h2>
+                                <p>{s.short_description}</p>
+                                <span className="link-more">Learn more <Arrow size={16} /></span>
+                            </Link>
                         ))}
-                    </ul>
+                    </div>
                 </div>
             </section>
 
-            <section className="sec-tight sec-alt">
-                <div className="wrap flex flex-wrap items-center justify-between gap-4">
+            <section className="sec">
+                <div className="wrap feature">
+                    <figure className="feature-media">
+                        <img src="/images/frame-mbalgong.webp" alt="3D structural model of a reinforced-concrete frame, four storeys" loading="lazy" width={1400} height={787} />
+                        <figcaption>Structural model of the Mbalgong building, before construction</figcaption>
+                    </figure>
                     <div>
-                        <h2 className="h3">Looking for a house plan?</h2>
-                        <p className="muted mt-1">Ready-made plans you can download, or have us adapt to your plot.</p>
+                        <p className="kicker">Not sure where to start?</p>
+                        <h2 className="h2 mt-3">Describe your project and we’ll tell you what it needs</h2>
+                        <p className="lede mt-4">Whether you have a plot and an idea, a set of plans to check, or a build that needs supervising — start with a short description.</p>
+                        <div className="mt-8 flex flex-wrap gap-3">
+                            <Link href="/quote-request" className="btn btn-primary">Request a quote <Arrow /></Link>
+                            <Link href="/plans" className="btn btn-line">Browse house plans</Link>
+                        </div>
                     </div>
-                    <Link href="/plans" className="btn btn-line">Browse house plans</Link>
                 </div>
             </section>
 

@@ -25,11 +25,11 @@ export default function HousePlanShow({ meta, housePlan }: HousePlanShowProps) {
         <Layout>
             <SEOHead meta={meta} />
 
-            <header className="phead">
+            <header className="phead phead-light">
                 <div className="wrap">
                     <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'House plans', href: '/plans' }, { label: housePlan.title }]} />
-                    <div className="proj-head" style={{ alignItems: 'start' }}>
-                        <Media src={storageUrl(housePlan.preview_image)} alt={housePlan.title} ratio="4 / 3" eager className="rounded-md" />
+                    <div className="split">
+                        <Media src={storageUrl(housePlan.preview_image)} alt={housePlan.title} ratio="4 / 3" eager className="rounded-lg shadow-lg" />
                         <div>
                             <h1 className="h1">{housePlan.title}</h1>
                             <p className="price mt-4" style={{ fontSize: '1.6rem' }}>{formatPrice(housePlan.price)}</p>

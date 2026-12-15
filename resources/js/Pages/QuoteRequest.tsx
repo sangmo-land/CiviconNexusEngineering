@@ -75,9 +75,9 @@ export default function QuoteRequest({ meta, flash }: QuoteRequestProps) {
                 description="Tell us what you want to build and where. Only your name, phone number and project type are required — the rest helps us price it accurately."
             />
 
-            <section className="sec">
+            <section className="sec sec-alt">
                 <div className="wrap detail-grid">
-                    <form onSubmit={submit} className="form">
+                    <form onSubmit={submit} className="form form-card">
                         {flash?.success && <p role="status" className="notice">{flash.success}</p>}
 
                         <fieldset>

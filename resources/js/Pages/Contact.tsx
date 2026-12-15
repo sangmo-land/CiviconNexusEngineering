@@ -1,7 +1,7 @@
 import { Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import SEOHead from '@/Components/SEOHead';
-import { EMAIL, HOURS, MAPS_URL, OFFICE, PHONE, PHONE_HREF, PageHeader, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
+import { EMAIL, HOURS, MAPS_URL, OFFICE, PHONE, PHONE_HREF, PageHeader, PhoneIcon, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
 import type { Meta, PageProps } from '@/types';
 
@@ -26,13 +26,17 @@ export default function Contact({ meta, flash }: ContactProps) {
                 description="The quickest way to reach us is a call or a WhatsApp message. We answer in English or French."
             />
 
-            <section className="sec">
+            <section className="sec sec-alt">
                 <div className="wrap detail-grid">
                     <div>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                            <a href={PHONE_HREF} className="btn btn-primary" style={{ minHeight: '3.5rem', fontSize: '1.1rem' }}>Call {PHONE}</a>
-                            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-wa" style={{ minHeight: '3.5rem', fontSize: '1.1rem' }}>
-                                <WhatsAppIcon /> WhatsApp
+                        <div className="contact-tiles">
+                            <a href={PHONE_HREF} className="contact-tile">
+                                <span className="contact-tile-icon" style={{ background: '#fdf0da', color: '#a85f00' }}><PhoneIcon size={22} /></span>
+                                <span><small>Call us</small><strong>{PHONE}</strong></span>
+                            </a>
+                            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="contact-tile">
+                                <span className="contact-tile-icon" style={{ background: '#e3f4ea', color: '#1d8f4e' }}><WhatsAppIcon size={22} /></span>
+                                <span><small>Message us</small><strong>WhatsApp</strong></span>
                             </a>
                         </div>
 
@@ -41,7 +45,7 @@ export default function Contact({ meta, flash }: ContactProps) {
                             For a price on a project, the <Link href="/quote-request" className="link">quote request form</Link> asks the right questions.
                         </p>
 
-                        <form onSubmit={submit} className="form mt-8">
+                        <form onSubmit={submit} className="form form-card mt-8">
                             {flash?.success && <p role="status" className="notice">{flash.success}</p>}
                             <div className="form-row">
                                 <div className="field">
