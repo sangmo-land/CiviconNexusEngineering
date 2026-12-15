@@ -1,53 +1,40 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
 
 /**
- * Shared palette for the public pages and Site Work.
+ * Colours come from the Civicon logo (blue #1f6fd1, orange #f59e1b) on a warm
+ * paper ground. The CSS custom properties in resources/css/app.css are the source
+ * of truth; these names expose them to Tailwind utilities.
+ *
+ * `brand-*`, `accent`, `signal` and `font-display` are kept for the internal
+ * Site Work pages, which are written with utility classes.
  */
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
-        './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
-        './storage/framework/views/*.php',
         './resources/**/*.blade.php',
-        './resources/**/*.js',
         './resources/**/*.tsx',
         './resources/**/*.ts',
     ],
     theme: {
         extend: {
             fontFamily: {
-                sans: ['"DM Sans"', ...defaultTheme.fontFamily.sans],
-                display: ['Manrope', ...defaultTheme.fontFamily.sans],
+                sans: ['Archivo', ...defaultTheme.fontFamily.sans],
+                display: ['Archivo', ...defaultTheme.fontFamily.sans],
             },
             colors: {
-                ink: '#112439',
-                muted: '#526272',
-                signal: '#92510f',
-                blue: {
-                    DEFAULT: '#205c83',
-                    dark: '#16415f',
-                    tint: '#e7eff4',
-                },
-                night: {
-                    DEFAULT: '#102438',
-                    800: '#1a344b',
-                    700: '#27435b',
-                },
-                paper: {
-                    DEFAULT: '#f4f6f7',
-                    2: '#e7eff4',
-                },
+                paper: { DEFAULT: '#f6f4ef', 2: '#ece8df' },
+                ink: '#17202a',
+                muted: '#525c66',
+                line: '#d9d4c9',
+                blue: { DEFAULT: '#1f6fd1', ink: '#1a5cae', tint: '#e6eef9' },
+                orange: { DEFAULT: '#f59e1b', ink: '#a85f00' },
+                signal: '#a85f00',
+                accent: { DEFAULT: '#f59e1b', light: '#fcd9a0', dark: '#d98505' },
                 brand: {
-                    600: '#eef2f4',
-                    700: '#dce6ed',
-                    800: '#e7eff4',
+                    700: '#d9d4c9',
+                    800: '#ece8df',
                     900: '#ffffff',
-                    950: '#f4f6f7',
-                },
-                accent: {
-                    DEFAULT: '#ffc478',
-                    light: '#ffdab0',
-                    dark: '#efa951',
+                    950: '#f6f4ef',
                 },
             },
         },

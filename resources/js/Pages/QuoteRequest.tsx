@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
-import type { FormEvent, ReactNode } from 'react';
+import type { FormEvent } from 'react';
 import SEOHead from '@/Components/SEOHead';
-import { Arrow, PageHeader, Reveal } from '@/Components/ui';
+import { PHONE, PHONE_HREF, PageHeader, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
 import type { Meta, PageProps } from '@/types';
 
@@ -10,42 +10,42 @@ interface QuoteRequestProps extends PageProps {
 }
 
 const projectTypes = [
-    'Residential Construction',
-    'Commercial Construction',
-    'Industrial Construction',
-    'Road & Bridge Construction',
-    'Structural Engineering',
-    'Renovation & Remodeling',
-    'Custom House Plan',
-    'Site Planning',
-    'Other',
+    'New house or villa',
+    'Apartment building',
+    'Commercial building',
+    'Extension or renovation',
+    'Structural design only',
+    'Site supervision only',
+    'House plan',
+    'Road or civil works',
+    'Something else',
 ];
 
-const budgetRanges = [
-    'Under $50,000',
-    '$50,000 - $100,000',
-    '$100,000 - $250,000',
-    '$250,000 - $500,000',
-    '$500,000 - $1,000,000',
-    'Over $1,000,000',
-    'Not Sure',
+const budgets = [
+    'Under 15 million FCFA',
+    '15 – 40 million FCFA',
+    '40 – 100 million FCFA',
+    '100 – 250 million FCFA',
+    'Over 250 million FCFA',
+    'Not sure yet',
 ];
 
-const nextSteps = [
-    ['We review', 'An engineer reads your brief and any drawings you attach.'],
-    ['We call', 'We clarify scope, site conditions and timing with you.'],
-    ['You get a quote', 'A clear, itemised proposal you can compare and plan with.'],
+const next = [
+    ['We read your request', 'An engineer goes through what you sent, including any drawings or photos.'],
+    ['We call you', 'To understand the plot, the scope and your timing, and arrange a site visit if needed.'],
+    ['You get a costed quote', 'Itemised, so you can compare it and plan the work in phases.'],
 ];
 
-function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+function Choices({ name, options, value, onChange, required }: { name: string; options: string[]; value: string; onChange: (v: string) => void; required?: boolean }) {
     return (
-        <fieldset className="q-step">
-            <legend className="q-legend">
-                <span className="q-num">Step {n}</span>
-                {title}
-            </legend>
-            {children}
-        </fieldset>
+        <div className="choices">
+            {options.map((o) => (
+                <label key={o} className="choice">
+                    <input type="radio" name={name} value={o} checked={value === o} onChange={() => onChange(o)} required={required} />
+                    <span>{o}</span>
+                </label>
+            ))}
+        </div>
     );
 }
 
@@ -61,128 +61,121 @@ export default function QuoteRequest({ meta, flash }: QuoteRequestProps) {
         attachment: null as File | null,
     });
 
-    const handleSubmit = (e: FormEvent) => {
+    const submit = (e: FormEvent) => {
         e.preventDefault();
-        post('/quote-request', { forceFormData: true, onSuccess: () => reset() });
+        post('/quote-request', { forceFormData: true, preserveScroll: true, onSuccess: () => reset() });
     };
 
     return (
         <Layout>
             <SEOHead meta={meta} />
-
             <PageHeader
-                label="Project enquiry"
                 title="Request a quote"
-                index="07"
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Request a quote' }]}
-                description="Share your location, scope and timeline. The more we know, the more precise the quote."
+                description="Tell us what you want to build and where. Only your name, phone number and project type are required — the rest helps us price it accurately."
             />
 
             <section className="sec">
-                <div className="wrap quote-grid">
-                    <form onSubmit={handleSubmit} className="card card-pad quote-form" noValidate={false}>
-                        {flash?.success && <p role="status" className="notice mb-8">{flash.success}</p>}
+                <div className="wrap detail-grid">
+                    <form onSubmit={submit} className="form">
+                        {flash?.success && <p role="status" className="notice">{flash.success}</p>}
 
-                        <Step n={1} title="About you">
-                            <div className="grid gap-5 md:grid-cols-2">
+                        <fieldset>
+                            <legend>What are you planning?</legend>
+                            <Choices name="project_type" options={projectTypes} value={data.project_type} onChange={(v) => setData('project_type', v)} required />
+                            {errors.project_type && <p className="field-error">{errors.project_type}</p>}
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Where is the plot?</legend>
+                            <div className="field">
+                                <label htmlFor="city" className="label">Town or neighbourhood <small>(optional)</small></label>
+                                <input id="city" className="input" value={data.city} onChange={(e) => setData('city', e.target.value)} placeholder="e.g. Odza, Yaoundé" autoComplete="address-level2" />
+                                {errors.city && <p className="field-error">{errors.city}</p>}
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Rough budget <small className="muted" style={{ fontWeight: 400, fontSize: '0.95rem' }}>(optional)</small></legend>
+                            <Choices name="budget" options={budgets} value={data.budget} onChange={(v) => setData('budget', v)} />
+                            {errors.budget && <p className="field-error">{errors.budget}</p>}
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>Details</legend>
+                            <div className="field">
+                                <label htmlFor="message" className="label">Describe the project <small>(optional)</small></label>
+                                <textarea id="message" rows={5} className="input" value={data.message} onChange={(e) => setData('message', e.target.value)} placeholder="Plot size, number of floors, when you want to start…" />
+                                {errors.message && <p className="field-error">{errors.message}</p>}
+                            </div>
+                            <div className="field">
+                                <span className="label" id="file-label">Drawings, plot plan or photos <small>(optional, one file up to 10 MB)</small></span>
+                                <label className="file">
+                                    <input
+                                        type="file"
+                                        aria-labelledby="file-label"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip"
+                                        onChange={(e) => setData('attachment', e.target.files?.[0] ?? null)}
+                                    />
+                                    <strong>{data.attachment ? data.attachment.name : 'Choose a file'}</strong>
+                                    <span className="small muted">PDF, Word, JPG, PNG or ZIP</span>
+                                </label>
+                                {errors.attachment && <p className="field-error">{errors.attachment}</p>}
+                                {progress && (
+                                    <div className="progress" role="progressbar" aria-label="Upload progress" aria-valuenow={progress.percentage} aria-valuemin={0} aria-valuemax={100}>
+                                        <div style={{ width: `${progress.percentage}%` }} />
+                                    </div>
+                                )}
+                            </div>
+                        </fieldset>
+
+                        <fieldset>
+                            <legend>How do we reach you?</legend>
+                            <div className="form-row">
                                 <div className="field">
-                                    <label htmlFor="name" className="field-label">Full name *</label>
+                                    <label htmlFor="name" className="label">Your name</label>
                                     <input id="name" className="input" value={data.name} onChange={(e) => setData('name', e.target.value)} autoComplete="name" required />
                                     {errors.name && <p className="field-error">{errors.name}</p>}
                                 </div>
                                 <div className="field">
-                                    <label htmlFor="phone" className="field-label">Phone *</label>
+                                    <label htmlFor="phone" className="label">Phone or WhatsApp number</label>
                                     <input id="phone" type="tel" className="input" value={data.phone} onChange={(e) => setData('phone', e.target.value)} placeholder="+237 6XX XXX XXX" autoComplete="tel" required />
                                     {errors.phone && <p className="field-error">{errors.phone}</p>}
                                 </div>
-                                <div className="field">
-                                    <label htmlFor="email" className="field-label">Email</label>
-                                    <input id="email" type="email" className="input" value={data.email} onChange={(e) => setData('email', e.target.value)} autoComplete="email" />
-                                    {errors.email && <p className="field-error">{errors.email}</p>}
-                                </div>
-                                <div className="field">
-                                    <label htmlFor="city" className="field-label">City</label>
-                                    <input id="city" className="input" value={data.city} onChange={(e) => setData('city', e.target.value)} placeholder="Douala, Yaoundé…" autoComplete="address-level2" />
-                                    {errors.city && <p className="field-error">{errors.city}</p>}
-                                </div>
                             </div>
-                        </Step>
-
-                        <Step n={2} title="Project type *">
-                            <div className="chips chips-choice" role="radiogroup" aria-label="Project type">
-                                {projectTypes.map((t) => (
-                                    <label key={t} className="chip">
-                                        <input type="radio" name="project_type" value={t} checked={data.project_type === t} onChange={() => setData('project_type', t)} required />
-                                        {t}
-                                    </label>
-                                ))}
+                            <div className="field">
+                                <label htmlFor="email" className="label">Email <small>(optional)</small></label>
+                                <input id="email" type="email" className="input" value={data.email} onChange={(e) => setData('email', e.target.value)} autoComplete="email" />
+                                {errors.email && <p className="field-error">{errors.email}</p>}
                             </div>
-                            {errors.project_type && <p className="field-error mt-2">{errors.project_type}</p>}
-                        </Step>
+                        </fieldset>
 
-                        <Step n={3} title="Estimated budget">
-                            <div className="chips chips-choice" role="radiogroup" aria-label="Estimated budget">
-                                {budgetRanges.map((b) => (
-                                    <label key={b} className="chip">
-                                        <input type="radio" name="budget" value={b} checked={data.budget === b} onChange={() => setData('budget', b)} />
-                                        {b}
-                                    </label>
-                                ))}
-                            </div>
-                            {errors.budget && <p className="field-error mt-2">{errors.budget}</p>}
-                        </Step>
-
-                        <Step n={4} title="Details">
-                            <div className="grid gap-5">
-                                <div className="field">
-                                    <label htmlFor="message" className="field-label">Project description</label>
-                                    <textarea id="message" rows={5} className="input" value={data.message} onChange={(e) => setData('message', e.target.value)} placeholder="Plot size, number of floors, timeline, anything we should know…" />
-                                    {errors.message && <p className="field-error">{errors.message}</p>}
-                                </div>
-                                <div className="field">
-                                    <span className="field-label" id="attachment-label">Attachment (optional)</span>
-                                    <label className="file-drop">
-                                        <input
-                                            type="file"
-                                            id="attachment"
-                                            aria-labelledby="attachment-label"
-                                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip"
-                                            onChange={(e) => setData('attachment', e.target.files?.[0] || null)}
-                                        />
-                                        <span className="font-semibold">{data.attachment ? data.attachment.name : 'Drop a file or click to browse'}</span>
-                                        <span className="mono text-muted">PDF, DOC, JPG, PNG, ZIP · max 10 MB</span>
-                                    </label>
-                                    {errors.attachment && <p className="field-error">{errors.attachment}</p>}
-                                    {progress && (
-                                        <div className="h-1 bg-[var(--line)]" role="progressbar" aria-valuenow={progress.percentage} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
-                                            <div className="h-full bg-accent transition-all" style={{ width: `${progress.percentage}%` }} />
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
-                        </Step>
-
-                        <button type="submit" disabled={processing} className="btn btn-signal btn-block mt-2">
-                            {processing ? 'Submitting…' : <>Submit quote request <Arrow /></>}
-                        </button>
+                        <div>
+                            <button type="submit" disabled={processing} className="btn btn-primary" style={{ minWidth: '14rem' }}>
+                                {processing ? 'Sending…' : 'Send my request'}
+                            </button>
+                        </div>
                     </form>
 
                     <aside className="detail-aside">
-                        <span className="eyebrow">What happens next</span>
-                        <ol className="next-steps">
-                            {nextSteps.map(([t, d], i) => (
-                                <Reveal as="li" key={t} delay={i * 0.08}>
-                                    <span className="q-num">{i + 1}</span>
-                                    <div>
-                                        <h3>{t}</h3>
-                                        <p>{d}</p>
-                                    </div>
-                                </Reveal>
-                            ))}
-                        </ol>
-                        <div className="card card-pad card-ink mt-8">
-                            <p className="card-ink-label">Prefer to talk?</p>
-                            <a href="tel:+237678626645" className="mt-2 block text-[1.6rem] font-[750] tracking-[-0.03em] hover:text-accent">+237 678 626 645</a>
+                        <div className="aside-box">
+                            <h2>What happens next</h2>
+                            <ol className="mt-4 grid gap-4">
+                                {next.map(([t, d], i) => (
+                                    <li key={t} className="grid grid-cols-[2rem_1fr] gap-3">
+                                        <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-ink text-sm font-bold">{i + 1}</span>
+                                        <div>
+                                            <h3 className="font-semibold">{t}</h3>
+                                            <p className="small muted mt-1">{d}</p>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
+                        <div className="aside-box">
+                            <h2>Rather talk it through?</h2>
+                            <a href={PHONE_HREF} className="btn btn-line btn-block mt-4">{PHONE}</a>
+                            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-block mt-2"><WhatsAppIcon /> WhatsApp</a>
                         </div>
                     </aside>
                 </div>

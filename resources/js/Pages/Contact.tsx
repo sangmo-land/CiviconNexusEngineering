@@ -1,7 +1,7 @@
-import { useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import SEOHead from '@/Components/SEOHead';
-import { Arrow, PageHeader, Reveal, WHATSAPP_URL } from '@/Components/ui';
+import { EMAIL, HOURS, MAPS_URL, OFFICE, PHONE, PHONE_HREF, PageHeader, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
 import type { Meta, PageProps } from '@/types';
 
@@ -9,92 +9,75 @@ interface ContactProps extends PageProps {
     meta: Meta;
 }
 
-const channels = [
-    { label: 'Call', value: '+237 678 626 645', href: 'tel:+237678626645' },
-    { label: 'Email', value: <>support@<wbr />civiconnexusengineering.com</>, href: 'mailto:support@civiconnexusengineering.com' },
-    { label: 'WhatsApp', value: 'Message us', href: WHATSAPP_URL, external: true },
-];
-
 export default function Contact({ meta, flash }: ContactProps) {
     const { data, setData, post, processing, errors, reset } = useForm({ name: '', email: '', message: '' });
 
-    const handleSubmit = (e: FormEvent) => {
+    const submit = (e: FormEvent) => {
         e.preventDefault();
-        post('/contact', { onSuccess: () => reset() });
+        post('/contact', { preserveScroll: true, onSuccess: () => reset() });
     };
 
     return (
         <Layout>
             <SEOHead meta={meta} />
-
             <PageHeader
-                label="Contact"
-                title="Talk to our team"
-                index="06"
+                title="Contact"
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
-                description="Ask about a service, discuss your project or visit our office in Yaoundé."
+                description="The quickest way to reach us is a call or a WhatsApp message. We answer in English or French."
             />
 
             <section className="sec">
-                <div className="wrap contact-grid">
+                <div className="wrap detail-grid">
                     <div>
-                        <ul className="channels">
-                            {channels.map((c, i) => (
-                                <Reveal as="li" key={c.label} delay={i * 0.06}>
-                                    <a href={c.href} className="channel" {...(c.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                                        <span className="mono text-muted">{c.label}</span>
-                                        <span className="channel-value">{c.value}</span>
-                                        <span className="row-arrow" aria-hidden="true"><Arrow /></span>
-                                    </a>
-                                </Reveal>
-                            ))}
-                        </ul>
-
-                        <div className="mt-12 grid gap-8 sm:grid-cols-2">
-                            <div>
-                                <span className="eyebrow">Office</span>
-                                <address className="mt-4 not-italic text-lg leading-relaxed">Rond Point Express<br />Yaoundé, Cameroon</address>
-                            </div>
-                            <div>
-                                <span className="eyebrow">Hours</span>
-                                <dl className="hours mt-4">
-                                    <dt>Mon – Fri</dt><dd>08:00 – 18:00</dd>
-                                    <dt>Saturday</dt><dd>09:00 – 14:00</dd>
-                                    <dt>Sunday</dt><dd>Closed</dd>
-                                </dl>
-                            </div>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <a href={PHONE_HREF} className="btn btn-primary" style={{ minHeight: '3.5rem', fontSize: '1.1rem' }}>Call {PHONE}</a>
+                            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-wa" style={{ minHeight: '3.5rem', fontSize: '1.1rem' }}>
+                                <WhatsAppIcon /> WhatsApp
+                            </a>
                         </div>
-                    </div>
 
-                    <Reveal delay={0.1}>
-                        <div className="card card-pad form-card">
-                            <h2 className="text-[clamp(1.75rem,3vw,2.5rem)] font-[750] tracking-[-0.035em]">Send a message</h2>
-                            <p className="mt-2 text-muted">Tell us a little about your project and how to reach you.</p>
+                        <h2 className="h2 mt-14">Or send a message</h2>
+                        <p className="mt-2 muted">
+                            For a price on a project, the <Link href="/quote-request" className="link">quote request form</Link> asks the right questions.
+                        </p>
 
-                            {flash?.success && <p role="status" className="notice mt-6">{flash.success}</p>}
-
-                            <form onSubmit={handleSubmit} className="mt-8 grid gap-5">
+                        <form onSubmit={submit} className="form mt-8">
+                            {flash?.success && <p role="status" className="notice">{flash.success}</p>}
+                            <div className="form-row">
                                 <div className="field">
-                                    <label htmlFor="name" className="field-label">Full name *</label>
+                                    <label htmlFor="name" className="label">Your name</label>
                                     <input id="name" className="input" value={data.name} onChange={(e) => setData('name', e.target.value)} autoComplete="name" required />
                                     {errors.name && <p className="field-error">{errors.name}</p>}
                                 </div>
                                 <div className="field">
-                                    <label htmlFor="email" className="field-label">Email *</label>
+                                    <label htmlFor="email" className="label">Email</label>
                                     <input id="email" type="email" className="input" value={data.email} onChange={(e) => setData('email', e.target.value)} autoComplete="email" required />
                                     {errors.email && <p className="field-error">{errors.email}</p>}
                                 </div>
-                                <div className="field">
-                                    <label htmlFor="message" className="field-label">Message *</label>
-                                    <textarea id="message" rows={6} className="input" value={data.message} onChange={(e) => setData('message', e.target.value)} placeholder="Tell us about your enquiry…" required />
-                                    {errors.message && <p className="field-error">{errors.message}</p>}
-                                </div>
-                                <button type="submit" disabled={processing} className="btn btn-signal btn-block">
-                                    {processing ? 'Sending…' : <>Send message <Arrow /></>}
-                                </button>
-                            </form>
+                            </div>
+                            <div className="field">
+                                <label htmlFor="message" className="label">Message</label>
+                                <textarea id="message" rows={6} className="input" value={data.message} onChange={(e) => setData('message', e.target.value)} required />
+                                {errors.message && <p className="field-error">{errors.message}</p>}
+                            </div>
+                            <div>
+                                <button type="submit" disabled={processing} className="btn btn-blue">{processing ? 'Sending…' : 'Send message'}</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <aside className="detail-aside">
+                        <div className="aside-box">
+                            <h2>Visit the office</h2>
+                            <dl className="contact-list">
+                                <div><dt>Address</dt><dd><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">{OFFICE}, Cameroon</a></dd></div>
+                                <div><dt>Opening hours</dt>{HOURS.map(([d, h]) => <dd key={d}>{d}: {h}</dd>)}</div>
+                                <div><dt>Phone and WhatsApp</dt><dd><a href={PHONE_HREF}>{PHONE}</a></dd></div>
+                                <div><dt>Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
+                            </dl>
+                            <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-block mt-6">Open in Google Maps</a>
                         </div>
-                    </Reveal>
+                    </aside>
                 </div>
             </section>
         </Layout>

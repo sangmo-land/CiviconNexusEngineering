@@ -1,9 +1,8 @@
-import { Link, useForm } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, usePage } from '@inertiajs/react';
+import { useEffect, useRef } from 'react';
 import { PlanSpecs, formatPrice } from '@/Components/PlanSpecs';
 import SEOHead from '@/Components/SEOHead';
-import { Arrow, CTA, Crumbs, Media, Reveal, SplitTitle, storageUrl } from '@/Components/ui';
+import { Arrow, Crumbs, Media, PHONE, PHONE_HREF, ReachUs, storageUrl } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
 import type { HousePlan, Meta } from '@/types';
 
@@ -13,121 +12,76 @@ interface HousePlanShowProps {
 }
 
 export default function HousePlanShow({ meta, housePlan }: HousePlanShowProps) {
-    const [open, setOpen] = useState(false);
-    const trigger = useRef<HTMLButtonElement>(null);
-    const emailInput = useRef<HTMLInputElement>(null);
-    const { data, setData, post, processing, errors, reset } = useForm({ email: '' });
+    const dialog = useRef<HTMLDialogElement>(null);
+    const errors = (usePage().props.errors ?? {}) as Record<string, string>;
+    const action = `/plans/${housePlan.slug}/download`;
 
+    // The download is a plain GET; if the email fails validation we come back here with the error.
     useEffect(() => {
-        if (!open) return;
-        emailInput.current?.focus();
-        const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
-    }, [open]);
-
-    const close = () => {
-        setOpen(false);
-        trigger.current?.focus();
-    };
-
-    const handleDownload = (e: FormEvent) => {
-        e.preventDefault();
-        const email = data.email;
-        post(`/plans/${housePlan.slug}/download`, {
-            onSuccess: () => {
-                setOpen(false);
-                reset();
-                window.location.href = `/plans/${housePlan.slug}/download?email=${encodeURIComponent(email)}`;
-            },
-        });
-    };
+        if (errors.email) dialog.current?.showModal();
+    }, [errors.email]);
 
     return (
         <Layout>
             <SEOHead meta={meta} />
 
-            <section className="plan-hero">
-                <div className="wrap plan-hero-grid">
-                    <Reveal className="plan-hero-media">
-                        <Media src={storageUrl(housePlan.preview_image)} alt={housePlan.title} ratio="1 / 1" eager />
-                    </Reveal>
-
-                    <div className="plan-hero-info">
-                        <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'House plans', href: '/plans' }, { label: housePlan.title }]} />
-                        <SplitTitle as="h1" immediate className="plan-title mt-6" lines={[housePlan.title]} />
-                        <p className="plan-hero-price">{formatPrice(housePlan.price)}</p>
-                        <PlanSpecs plan={housePlan} large />
-                        <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                            <button ref={trigger} type="button" onClick={() => setOpen(true)} className="btn btn-signal">
-                                Download PDF <Arrow className="rotate-90" />
-                            </button>
-                            <Link href="/quote-request" className="btn btn-ghost">Request a quote</Link>
-                        </div>
-                        <p className="mono mt-4 text-muted">PDF download · just enter your email</p>
-                    </div>
-                </div>
-            </section>
-
-            <section className="sec pt-0" aria-labelledby="plan-desc">
-                <div className="wrap detail-grid">
-                    <div className="detail-aside">
-                        <span className="eyebrow" id="plan-desc">Plan description</span>
-                    </div>
-                    <Reveal>
-                        <div className="prose-cn" dangerouslySetInnerHTML={{ __html: housePlan.description }} />
-                    </Reveal>
-                </div>
-            </section>
-
-            <CTA
-                title={['Want it', 'adapted?']}
-                text="We can adjust this plan to your plot, local soil conditions and budget — or design something new."
-                primary={{ href: '/quote-request', label: 'Request a custom design' }}
-            />
-
-            <AnimatePresence>
-                {open && (
-                    <motion.div
-                        className="modal-scrim"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        onClick={close}
-                    >
-                        <motion.div
-                            role="dialog"
-                            aria-modal="true"
-                            aria-labelledby="dl-title"
-                            className="modal"
-                            initial={{ y: 30, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: 20, opacity: 0 }}
-                            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                            onClick={(e) => e.stopPropagation()}
-                        >
-                            <div className="flex items-start justify-between gap-4">
-                                <div>
-                                    <span className="eyebrow">Download</span>
-                                    <h2 id="dl-title" className="mt-3 text-[1.75rem] font-[750] tracking-[-0.03em]">{housePlan.title}</h2>
-                                </div>
-                                <button type="button" onClick={close} className="modal-x" aria-label="Close">×</button>
-                            </div>
-                            <p className="mt-3 text-muted">Enter your email address and the PDF will start downloading.</p>
-                            <form onSubmit={handleDownload} className="mt-6 grid gap-4">
-                                <div className="field">
-                                    <label htmlFor="email" className="field-label">Email address</label>
-                                    <input ref={emailInput} type="email" id="email" value={data.email} onChange={(e) => setData('email', e.target.value)} className="input" placeholder="you@example.com" required autoComplete="email" />
-                                    {errors.email && <p className="field-error">{errors.email}</p>}
-                                </div>
-                                <button type="submit" disabled={processing} className="btn btn-signal btn-block">
-                                    {processing ? 'Processing…' : 'Download PDF'}
+            <header className="phead">
+                <div className="wrap">
+                    <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'House plans', href: '/plans' }, { label: housePlan.title }]} />
+                    <div className="proj-head" style={{ alignItems: 'start' }}>
+                        <Media src={storageUrl(housePlan.preview_image)} alt={housePlan.title} ratio="4 / 3" eager className="rounded-md" />
+                        <div>
+                            <h1 className="h1">{housePlan.title}</h1>
+                            <p className="price mt-4" style={{ fontSize: '1.6rem' }}>{formatPrice(housePlan.price)}</p>
+                            <div className="mt-6"><PlanSpecs plan={housePlan} large /></div>
+                            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                                <button type="button" className="btn btn-primary" onClick={() => dialog.current?.showModal()}>
+                                    Download the PDF
                                 </button>
-                            </form>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                                <Link href="/quote-request" className="btn btn-line">Have it adapted</Link>
+                            </div>
+                            <p className="small muted mt-3">We ask for your email before the download starts.</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            {housePlan.description && (
+                <section className="sec">
+                    <div className="wrap detail-grid">
+                        <div>
+                            <h2 className="h2">About this plan</h2>
+                            <div className="prose mt-6" dangerouslySetInnerHTML={{ __html: housePlan.description }} />
+                        </div>
+                        <aside className="detail-aside">
+                            <div className="aside-box">
+                                <h2>Building it in Cameroon?</h2>
+                                <p className="mt-2 muted">We can adjust this plan to your plot and soil, calculate the structure and price the construction.</p>
+                                <a href={PHONE_HREF} className="btn btn-line btn-block mt-4">{PHONE}</a>
+                            </div>
+                            <p className="mt-4"><Link href="/plans" className="link-more"><Arrow className="rotate-180" size={16} /> All house plans</Link></p>
+                        </aside>
+                    </div>
+                </section>
+            )}
+
+            <ReachUs title="Want this plan adapted?" text="We can change the layout, size or number of floors to suit your plot and budget — or design something new." />
+
+            <dialog ref={dialog} className="modal" aria-labelledby="dl-title">
+                <div className="flex items-start justify-between gap-4">
+                    <h2 id="dl-title" className="h3">Download “{housePlan.title}”</h2>
+                    <button type="button" className="btn btn-line btn-sm" onClick={() => dialog.current?.close()}>Close</button>
+                </div>
+                <p className="mt-3 muted">Enter your email address and the PDF will download.</p>
+                <form method="get" action={action} className="mt-5 grid gap-4" onSubmit={() => setTimeout(() => dialog.current?.close(), 300)}>
+                    <div className="field">
+                        <label htmlFor="dl-email" className="label">Email address</label>
+                        <input id="dl-email" name="email" type="email" required autoComplete="email" className="input" placeholder="you@example.com" />
+                        {errors.email && <p className="field-error">{errors.email}</p>}
+                    </div>
+                    <button type="submit" className="btn btn-primary btn-block">Download PDF</button>
+                </form>
+            </dialog>
         </Layout>
     );
 }

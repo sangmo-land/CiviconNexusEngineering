@@ -38,7 +38,6 @@ export default function SiteWorkIndex({ meta, projects, recentLogs }: SiteWorkIn
             <PageHeader
                 label="Construction records"
                 title="Site work logs"
-                index="04"
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Site work' }]}
                 description="Daily reports of construction activity, crews and materials — organised by project."
             />

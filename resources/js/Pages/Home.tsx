@@ -1,11 +1,20 @@
 ﻿import { Link } from '@inertiajs/react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import ProjectRow from '@/Components/ProjectRow';
 import SEOHead from '@/Components/SEOHead';
-import { Arrow, CTA, Media, Reveal, WHATSAPP_URL, WhatsAppIcon, storageUrl } from '@/Components/ui';
+import {
+    Arrow,
+    OFFICE,
+    PHONE,
+    PHONE_HREF,
+    ReachUs,
+    WHATSAPP_URL,
+    WhatsAppIcon,
+    cleanTitle,
+    photosInOrder,
+    storageUrl,
+} from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
-import type { Meta, Project, ProjectImage, Service } from '@/types';
-
-const ProcessReel = lazy(() => import('@/Components/reel/ProcessReel'));
+import type { Meta, Project, Service } from '@/types';
 
 interface HomeProps {
     meta: Meta;
@@ -13,240 +22,69 @@ interface HomeProps {
     featuredProjects: Project[];
 }
 
-const fallbackServices = [
-    { title: 'Structural engineering', description: 'Reinforced-concrete design for homes, apartment buildings and commercial projects.' },
-    { title: 'Construction management', description: 'Planning, coordination and on-site supervision throughout the build.' },
-    { title: 'Site planning', description: 'Understand your plot and establish a site layout before construction begins.' },
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const count = (n: number, noun: string) => `${WORDS[n] ?? n} ${noun}${n === 1 ? '' : 's'}`;
+
+const steps = [
+    ['Visit the plot', 'We look at the land, the access and the ground, and agree with you what you want to build.'],
+    ['Design and calculate', 'Plans, then the reinforced-concrete structure and foundations, designed and checked by our engineers.'],
+    ['Price it', 'A costed estimate of materials and labour, so you can plan your budget and build in phases if needed.'],
+    ['Build and supervise', 'We build, or supervise your builders, and photograph the progress on site as the work goes up.'],
 ];
 
-type Shot = { image: ProjectImage; project: Project };
+/* ------------------------------------------------------------------ intro */
 
-function statusText(p: Project) {
-    if (p.is_ongoing) return p.start_year ? `Ongoing · since ${p.start_year}` : 'Ongoing';
-    if (p.start_year && p.completion_year) return `Completed · ${p.start_year}–${p.completion_year}`;
-    return p.completion_year ? `Completed · ${p.completion_year}` : '';
-}
+function Intro({ projects }: { projects: Project[] }) {
+    const live = projects.filter((p) => p.is_ongoing).length;
 
-/** Spread picks across projects: each project's 2nd photo, then each project's 3rd, … */
-function interleave(projects: Project[], from: number, limit: number): Shot[] {
-    const out: Shot[] = [];
-    const longest = Math.max(0, ...projects.map((p) => p.images?.length ?? 0));
-    for (let i = from; i < longest && out.length < limit; i++) {
-        for (const p of projects) {
-            if (p.images?.[i] && out.length < limit) out.push({ image: p.images[i], project: p });
-        }
-    }
-    return out;
-}
-
-/* ------------------------------------------------------------------ hero */
-
-function Hero({ projects }: { projects: Project[] }) {
-    const project = projects.find((item) => item.images?.length);
-    const cover = project?.images[0];
-    const coverUrl = storageUrl(cover?.image_path);
-    const [failedUrl, setFailedUrl] = useState('');
-    const showProject = project && coverUrl && coverUrl !== failedUrl;
+    // The most recent photo uploaded for each project — what the sites look like now.
+    const latest = projects
+        .map((p) => ({ project: p, image: photosInOrder(p).slice(-1)[0] }))
+        .filter((x): x is { project: Project; image: NonNullable<typeof x.image> } => !!x.image)
+        .slice(0, 3);
 
     return (
-        <section className="hero" aria-labelledby="hero-title">
-            <div className="hero-image">
-                {showProject ? (
-                    <img key={coverUrl} src={coverUrl} alt={cover?.caption ?? project.title} fetchPriority="high" onError={() => setFailedUrl(coverUrl)} />
-                ) : (
-                    <picture>
-                        <source media="(max-width: 40rem)" srcSet="/images/infrastructure-hero-small.webp" />
-                        <img src="/images/infrastructure-hero.webp" alt="Cable-stayed bridge at sunset" fetchPriority="high" />
-                    </picture>
-                )}
-            </div>
-            <div className="wrap hero-inner">
-                <div className="hero-copy">
-                    <p className="eyebrow">Civil engineering &amp; construction</p>
-                    <h1 id="hero-title" className="hero-title">
-                        Built on sound <em>engineering.</em>
-                    </h1>
-                    <p className="hero-lede">
-                        We design and build homes, apartment buildings and commercial spaces in Yaoundé and across Cameroon.
+        <section className="intro" aria-labelledby="intro-title">
+            <div className={`wrap ${latest.length ? 'intro-grid' : ''}`}>
+                <div className="intro-copy">
+                    <p className="kicker">Civil engineering and construction in Yaoundé</p>
+                    <h1 id="intro-title" className="h1 mt-3">We design and build homes and apartment buildings.</h1>
+                    <p className="lede">
+                        Structural design, construction and site supervision from one team of civil engineers.
+                        {live > 0 && <> Right now we have {count(live, 'building')} under construction around Yaoundé.</>}
                     </p>
-                    <div className="hero-actions">
-                        <Link className="btn btn-signal" href="/quote-request">Request a quote</Link>
-                        <Link className="btn btn-ghost on-dark" href="/projects">View our projects</Link>
+                    <div className="intro-actions">
+                        <Link href="/quote-request" className="btn btn-primary">Request a quote <Arrow /></Link>
+                        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-line"><WhatsAppIcon /> WhatsApp us</a>
                     </div>
-                    <a className="hero-wa" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-                        <WhatsAppIcon size={17} /> WhatsApp · English or French
-                    </a>
+                    <dl className="intro-facts">
+                        <div><dt>Call</dt><dd><a href={PHONE_HREF} className="link">{PHONE}</a></dd></div>
+                        <div><dt>Office</dt><dd>{OFFICE}</dd></div>
+                        <div><dt>We speak</dt><dd>English and French</dd></div>
+                    </dl>
                 </div>
-                {showProject && (
-                    <Link href={`/projects/${project.slug}`} className="hero-caption">
-                        <span>{project.title}</span>
-                        <small>{project.location}</small>
-                    </Link>
-                )}
-            </div>
-        </section>
-    );
-}
 
-/* ------------------------------------------------------------------ projects */
-
-function ProjectCard({ project, wide = false }: { project: Project; wide?: boolean }) {
-    const cover = project.images?.[0];
-    const status = statusText(project);
-    return (
-        <Link href={`/projects/${project.slug}`} className={`pcard ${wide ? 'pcard-wide' : ''}`}>
-            <Media src={storageUrl(cover?.image_path)} alt={cover?.caption ?? project.title} ratio={wide ? '16 / 10' : '4 / 3'}>
-                {status && <span className={`badge ${project.is_ongoing ? 'badge-live' : ''}`}>{project.is_ongoing && <span className="live-dot" />}{status}</span>}
-            </Media>
-            <div className="pcard-body">
-                <p className="pcard-meta">{project.project_type} · {project.location}</p>
-                <h3>{project.title}</h3>
-                <dl className="pcard-facts">
-                    {project.client && (<><dt>Client</dt><dd>{project.client}</dd></>)}
-                    {project.role && (<><dt>Our role</dt><dd>{project.role}</dd></>)}
-                </dl>
-                <span className="pcard-link">
-                    View project{project.images?.length ? ` · ${project.images.length} photos` : ''} <Arrow size={16} />
-                </span>
-            </div>
-        </Link>
-    );
-}
-
-function Projects({ projects }: { projects: Project[] }) {
-    const [first, ...rest] = projects;
-    return (
-        <section className="sec" aria-labelledby="work-title">
-            <div className="wrap">
-                <div className="sec-head">
+                {latest.length > 0 && (
                     <div>
-                        <p className="eyebrow">Portfolio</p>
-                        <h2 id="work-title" className="h-sec">Selected projects</h2>
-                    </div>
-                    <Link href="/projects" className="link-arrow">All projects <Arrow size={16} /></Link>
-                </div>
-                <Reveal><ProjectCard project={first} wide /></Reveal>
-                {rest.length > 0 && (
-                    <div className="pgrid mt-6">
-                        {rest.map((p, i) => <Reveal key={p.id} delay={i * 0.06}><ProjectCard project={p} /></Reveal>)}
+                        <div className="mosaic" style={latest.length < 3 ? { gridTemplateColumns: latest.length === 1 ? '1fr' : '1fr 1fr', gridTemplateRows: '1fr' } : undefined}>
+                            {latest.map(({ project, image }, i) => (
+                                <figure key={image.id} className="mosaic-item">
+                                    <Link href={`/projects/${project.slug}`} className="block h-full">
+                                        <img
+                                            src={storageUrl(image.image_path)}
+                                            alt={image.caption ?? `${cleanTitle(project.title)}, ${project.location}`}
+                                            fetchPriority={i === 0 ? 'high' : undefined}
+                                            loading={i === 0 ? 'eager' : 'lazy'}
+                                            decoding="async"
+                                        />
+                                    </Link>
+                                    <figcaption>{cleanTitle(project.title)} · {project.location}</figcaption>
+                                </figure>
+                            ))}
+                        </div>
+                        <p className="mosaic-note">The latest photos from our sites.</p>
                     </div>
                 )}
-            </div>
-        </section>
-    );
-}
-
-/* ------------------------------------------------------------------ site photos */
-
-function SitePhotos({ projects }: { projects: Project[] }) {
-    const shots = interleave(projects.filter((p) => p.images?.length), 1, 16);
-    const strip = useRef<HTMLDivElement>(null);
-    if (shots.length < 3) return null;
-
-    const scroll = (dir: number) => {
-        const el = strip.current;
-        if (el) el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
-    };
-
-    return (
-        <section className="sec sec-tint" aria-labelledby="photos-title">
-            <div className="wrap">
-                <div className="sec-head">
-                    <div>
-                        <p className="eyebrow">From our sites</p>
-                        <h2 id="photos-title" className="h-sec">Work in progress, photographed by our team</h2>
-                    </div>
-                    <div className="strip-btns">
-                        <button type="button" onClick={() => scroll(-1)} aria-label="Previous photos"><Arrow className="rotate-180" /></button>
-                        <button type="button" onClick={() => scroll(1)} aria-label="Next photos"><Arrow /></button>
-                    </div>
-                </div>
-            </div>
-            <div className="strip" ref={strip}>
-                {shots.map((s) => (
-                    <Link key={s.image.id} href={`/projects/${s.project.slug}`} className="strip-item">
-                        <img src={storageUrl(s.image.image_path)} alt={s.image.caption ?? `${s.project.title}, ${s.project.location}`} loading="lazy" decoding="async" />
-                        <span>{s.image.caption ?? s.project.title}<small>{s.project.location}</small></span>
-                    </Link>
-                ))}
-            </div>
-        </section>
-    );
-}
-
-/* ------------------------------------------------------------------ services */
-
-function Services({ services }: { services: { title: string; description: string; href: string }[] }) {
-    return (
-        <section className="sec home-services" aria-labelledby="services-title">
-            <div className="wrap">
-                <div className="sec-head">
-                    <div>
-                        <p className="eyebrow">Our services</p>
-                        <h2 id="services-title" className="h-sec">From design to site</h2>
-                    </div>
-                    <Link href="/services" className="link-arrow">All services <Arrow size={16} /></Link>
-                </div>
-                <div className="svc-grid home-svc-grid">
-                    {services.map((s, i) => (
-                        <Reveal key={s.href + s.title} delay={(i % 3) * 0.06}>
-                            <Link href={s.href} className="svc">
-                                <h3>{s.title}</h3>
-                                <p>{s.description}</p>
-                                <span className="pcard-link">Learn more <Arrow size={16} /></span>
-                            </Link>
-                        </Reveal>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
-}
-
-function HousePlans() {
-    return (
-        <section className="home-plans" aria-labelledby="home-plans-title">
-            <div className="wrap home-plans-inner">
-                <div>
-                    <p className="eyebrow">House plans</p>
-                    <h2 id="home-plans-title" className="h-sec">Find a plan for your home</h2>
-                    <p className="lede mt-4">Compare residential designs, from bedroom counts to floor area and number of storeys.</p>
-                </div>
-                <Link href="/plans" className="btn btn-ink">Browse house plans</Link>
-            </div>
-        </section>
-    );
-}
-
-/* ------------------------------------------------------------------ process (Remotion) */
-
-function Process() {
-    const ref = useRef<HTMLElement>(null);
-    const [show, setShow] = useState(false);
-
-    // Only fetch the Remotion bundle when the section approaches the viewport.
-    useEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-        const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setShow(true); io.disconnect(); } }, { rootMargin: '400px' });
-        io.observe(el);
-        return () => io.disconnect();
-    }, []);
-
-    return (
-        <section ref={ref} className="sec sec-tint" aria-labelledby="process-title">
-            <div className="wrap">
-                <div className="sec-head">
-                    <div>
-                        <p className="eyebrow">How we work</p>
-                        <h2 id="process-title" className="h-sec">One team from the survey to the finished building</h2>
-                    </div>
-                </div>
-                {show ? (
-                    <Suspense fallback={<div className="reel-skeleton" />}>
-                        <ProcessReel />
-                    </Suspense>
-                ) : <div className="reel-skeleton" />}
             </div>
         </section>
     );
@@ -255,20 +93,72 @@ function Process() {
 /* ------------------------------------------------------------------ page */
 
 export default function Home({ meta, featuredServices, featuredProjects }: HomeProps) {
-    const services = featuredServices.length
-        ? featuredServices.map((s) => ({ title: s.title, description: s.short_description, href: `/services/${s.slug}` }))
-        : fallbackServices.map((s) => ({ ...s, href: '/services' }));
-
     return (
         <Layout>
             <SEOHead meta={meta} />
-            <Hero projects={featuredProjects} />
-            <Services services={services} />
-            {featuredProjects.length > 0 && <Projects projects={featuredProjects} />}
-            <SitePhotos projects={featuredProjects} />
-            <Process />
-            <HousePlans />
-            <CTA />
+            <Intro projects={featuredProjects} />
+
+            {featuredProjects.length > 0 && (
+                <section className="sec sec-white rule" aria-labelledby="work-title">
+                    <div className="wrap">
+                        <div className="sec-head">
+                            <div>
+                                <h2 id="work-title" className="h2">Our buildings</h2>
+                                <p>Each project with its client, our role and the photos we took on site, in the order the building went up.</p>
+                            </div>
+                            <Link href="/projects" className="link-more">All projects <Arrow size={16} /></Link>
+                        </div>
+                        {featuredProjects.map((p) => <ProjectRow key={p.id} project={p} />)}
+                    </div>
+                </section>
+            )}
+
+            <section className="sec rule" aria-labelledby="services-title">
+                <div className="wrap svc-layout">
+                    <div>
+                        <h2 id="services-title" className="h2">What we do</h2>
+                        <p className="mt-3 muted">
+                            We can take a project from the empty plot to the finished building, or handle one part of it — the structural design, the foundations or the supervision.
+                        </p>
+                        <p className="mt-6"><Link href="/services" className="link-more">All services <Arrow size={16} /></Link></p>
+                        <p className="mt-2"><Link href="/plans" className="link-more">Ready-made house plans <Arrow size={16} /></Link></p>
+                    </div>
+                    {featuredServices.length > 0 && (
+                        <ul className="svc-list">
+                            {featuredServices.map((s) => (
+                                <li key={s.id}>
+                                    <Link href={`/services/${s.slug}`}>
+                                        <h3>{s.title}</h3>
+                                        <p>{s.short_description}</p>
+                                        <Arrow size={20} />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+            </section>
+
+            <section className="sec sec-alt" aria-labelledby="steps-title">
+                <div className="wrap">
+                    <div className="sec-head">
+                        <div>
+                            <h2 id="steps-title" className="h2">How a building project runs</h2>
+                            <p>The usual order of work for a house or apartment building. You can bring us in at any step.</p>
+                        </div>
+                    </div>
+                    <ol className="steps">
+                        {steps.map(([t, d]) => (
+                            <li key={t}>
+                                <h3>{t}</h3>
+                                <p>{d}</p>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
+            </section>
+
+            <ReachUs />
         </Layout>
     );
 }

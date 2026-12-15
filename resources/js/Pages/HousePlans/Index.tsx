@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { PlanSpecs, formatPrice } from '@/Components/PlanSpecs';
 import SEOHead from '@/Components/SEOHead';
-import { CTA, Media, PageHeader, Pagination, Reveal, storageUrl } from '@/Components/ui';
+import { Media, PageHeader, Pagination, ReachUs, storageUrl } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
 import type { HousePlan, Meta, PaginatedData } from '@/types';
 
@@ -14,50 +14,35 @@ export default function HousePlansIndex({ meta, housePlans }: HousePlansIndexPro
     return (
         <Layout>
             <SEOHead meta={meta} />
-
             <PageHeader
-                label="Residential design"
                 title="House plans"
-                index="03"
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'House plans' }]}
-                description="Compare layouts, floor areas and room counts to find a plan that fits your plot and brief. Every plan is drawn by our engineers."
+                description="Ready-made house designs you can download as a PDF. We can adapt any of them to your plot and budget, or draw one from scratch."
             />
 
-            <section className="sec" aria-label="Available house plans">
+            <section className="sec">
                 <div className="wrap">
-                    {housePlans.data.length > 0 ? (
-                        <div className="grid-3">
-                            {housePlans.data.map((plan, i) => (
-                                <Reveal key={plan.id} delay={(i % 3) * 0.08}>
-                                    <Link href={`/plans/${plan.slug}`} className="card plan-card">
-                                        <Media src={storageUrl(plan.preview_image)} alt={plan.title} ratio="4 / 3">
-                                            <span className="badge badge-price plan-price">{formatPrice(plan.price)}</span>
-                                            {plan.is_featured && <span className="badge plan-featured">Featured</span>}
-                                        </Media>
-                                        <div className="plan-body">
-                                            <h2>{plan.title}</h2>
-                                            <PlanSpecs plan={plan} />
-                                        </div>
-                                    </Link>
-                                </Reveal>
+                    {housePlans.data.length ? (
+                        <div className="grid-cards">
+                            {housePlans.data.map((plan) => (
+                                <Link key={plan.id} href={`/plans/${plan.slug}`} className="card">
+                                    <Media src={storageUrl(plan.preview_image)} alt={plan.title} ratio="4 / 3" />
+                                    <div className="card-body">
+                                        <h2>{plan.title}</h2>
+                                        <PlanSpecs plan={plan} />
+                                        <p className="price mt-auto pt-2">{formatPrice(plan.price)}</p>
+                                    </div>
+                                </Link>
                             ))}
                         </div>
                     ) : (
-                        <div className="empty">
-                            <p className="mono">No house plans published yet</p>
-                            <Link href="/quote-request" className="link-u font-semibold">Request a custom design instead</Link>
-                        </div>
+                        <p className="lede">New plans are being prepared. In the meantime, we can design one for your plot.</p>
                     )}
-
                     <Pagination data={housePlans} label="House plans" />
                 </div>
             </section>
 
-            <CTA
-                title={['Need a custom', 'design?']}
-                text="Can’t find the right layout? We’ll draw a plan around your plot, budget and the way you live."
-                primary={{ href: '/quote-request', label: 'Request a custom design' }}
-            />
+            <ReachUs title="Want a plan drawn for your plot?" text="Send us the plot dimensions and what you need — bedrooms, floors, budget. We’ll design around it." />
         </Layout>
     );
 }
