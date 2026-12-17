@@ -21,27 +21,29 @@ export default function Contact({ meta, flash }: ContactProps) {
         <Layout>
             <SEOHead meta={meta} />
             <PageHeader
-                title="Contact"
+                kicker="Contact"
+                title={<>Talk to an <em>engineer</em></>}
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
                 description="The quickest way to reach us is a call or a WhatsApp message. We answer in English or French."
+                image="/images/team-site.webp"
             />
 
-            <section className="sec bg-paper">
+            <section className="sec bg-tint">
                 <div className="wrap detail-grid">
                     <div>
                         <div className="contact-tiles">
                             <a href={PHONE_HREF} className="contact-tile">
-                                <span className="contact-tile-icon" style={{ background: '#fdf0da', color: '#a85f00' }}><PhoneIcon size={22} /></span>
+                                <span className="contact-tile-icon" style={{ background: 'var(--blue-soft)', color: 'var(--blue)' }}><PhoneIcon size={22} /></span>
                                 <span><small>Call us</small><strong>{PHONE}</strong></span>
                             </a>
                             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="contact-tile">
-                                <span className="contact-tile-icon" style={{ background: '#e3f4ea', color: '#1d8f4e' }}><WhatsAppIcon size={22} /></span>
+                                <span className="contact-tile-icon" style={{ background: '#e3f6ea', color: '#178a46' }}><WhatsAppIcon size={22} /></span>
                                 <span><small>Message us</small><strong>WhatsApp</strong></span>
                             </a>
                         </div>
 
-                        <h2 className="h2 mt-14">Or send a message</h2>
-                        <p className="mt-2 muted">
+                        <h2 className="h2 mt-14">Or send a <em>message</em></h2>
+                        <p className="mt-3 muted">
                             For a price on a project, the <Link href="/quote-request" className="link">quote request form</Link> asks the right questions.
                         </p>
 
@@ -65,21 +67,21 @@ export default function Contact({ meta, flash }: ContactProps) {
                                 {errors.message && <p className="field-error">{errors.message}</p>}
                             </div>
                             <div>
-                                <button type="submit" disabled={processing} className="btn btn-blue">{processing ? 'Sending…' : 'Send message'}</button>
+                                <button type="submit" disabled={processing} className="btn btn-primary">{processing ? 'Sending…' : 'Send message'}</button>
                             </div>
                         </form>
                     </div>
 
                     <aside className="detail-aside">
-                        <div className="aside-box">
+                        <div className="aside-box aside-dark">
                             <h2>Visit the office</h2>
-                            <dl className="contact-list">
+                            <dl className="contact-list contact-list-dark">
                                 <div><dt>Address</dt><dd><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">{OFFICE}, Cameroon</a></dd></div>
                                 <div><dt>Opening hours</dt>{HOURS.map(([d, h]) => <dd key={d}>{d}: {h}</dd>)}</div>
                                 <div><dt>Phone and WhatsApp</dt><dd><a href={PHONE_HREF}>{PHONE}</a></dd></div>
                                 <div><dt>Email</dt><dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd></div>
                             </dl>
-                            <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-block mt-6">Open in Google Maps</a>
+                            <a href={MAPS_URL} target="_blank" rel="noopener noreferrer" className="btn btn-orange btn-block mt-6">Open in Google Maps</a>
                         </div>
                     </aside>
                 </div>

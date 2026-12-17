@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import SEOHead from '@/Components/SEOHead';
-import { PageHeader, Pagination, ReachUs, formatDate } from '@/Components/ui';
+import { Arrow, PageHeader, Pagination, ReachUs, formatDate } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
 import type { Meta, PaginatedData, Post } from '@/types';
 
@@ -14,25 +14,25 @@ export default function BlogIndex({ meta, posts }: BlogIndexProps) {
         <Layout>
             <SEOHead meta={meta} />
             <PageHeader
-                title="Advice for building in Cameroon"
+                kicker="Advice"
+                title={<>Building in Cameroon, <em>explained</em></>}
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Advice' }]}
                 description="Practical notes from our engineers on foundations, structure, permits and planning a build."
             />
 
-            <section className="sec bg-paper">
+            <section className="sec bg-tint">
                 <div className="wrap">
                     {posts.data.length ? (
-                        <ul className="post-list">
+                        <div className="acards">
                             {posts.data.map((post) => (
-                                <li key={post.id}>
-                                    <Link href={`/blog/${post.slug}`}>
-                                        {post.published_at ? <time dateTime={post.published_at}>{formatDate(post.published_at, 'short')}</time> : <span />}
-                                        <h2>{post.title}</h2>
-                                        {post.excerpt && <p>{post.excerpt}</p>}
-                                    </Link>
-                                </li>
+                                <Link key={post.id} href={`/blog/${post.slug}`} className="acard">
+                                    {post.published_at && <time dateTime={post.published_at}>{formatDate(post.published_at)}</time>}
+                                    <h2>{post.title}</h2>
+                                    {post.excerpt && <p>{post.excerpt}</p>}
+                                    <span className="link-more">Read the article <Arrow size={16} /></span>
+                                </Link>
                             ))}
-                        </ul>
+                        </div>
                     ) : (
                         <p className="lede">No articles yet.</p>
                     )}

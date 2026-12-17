@@ -1,7 +1,7 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 import SEOHead from '@/Components/SEOHead';
-import { PHONE, PHONE_HREF, PageHeader, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
+import { PHONE, PHONE_HREF, PageHeader, PhoneIcon, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
 import type { Meta, PageProps } from '@/types';
 
@@ -70,12 +70,14 @@ export default function QuoteRequest({ meta, flash }: QuoteRequestProps) {
         <Layout>
             <SEOHead meta={meta} />
             <PageHeader
-                title="Request a quote"
+                kicker="Start your project"
+                title={<>Request a <em>quote</em></>}
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Request a quote' }]}
                 description="Tell us what you want to build and where. Only your name, phone number and project type are required — the rest helps us price it accurately."
+                image="/images/slide-mbalgong.webp"
             />
 
-            <section className="sec bg-paper">
+            <section className="sec bg-tint">
                 <div className="wrap detail-grid">
                     <form onSubmit={submit} className="form form-card">
                         {flash?.success && <p role="status" className="notice">{flash.success}</p>}
@@ -96,7 +98,7 @@ export default function QuoteRequest({ meta, flash }: QuoteRequestProps) {
                         </fieldset>
 
                         <fieldset>
-                            <legend>Rough budget <small className="muted" style={{ fontWeight: 400, fontSize: '0.95rem' }}>(optional)</small></legend>
+                            <legend>Rough budget <small className="muted" style={{ fontFamily: 'var(--sans)', fontWeight: 400, fontSize: '0.95rem' }}>(optional)</small></legend>
                             <Choices name="budget" options={budgets} value={data.budget} onChange={(v) => setData('budget', v)} />
                             {errors.budget && <p className="field-error">{errors.budget}</p>}
                         </fieldset>
@@ -160,21 +162,20 @@ export default function QuoteRequest({ meta, flash }: QuoteRequestProps) {
                     <aside className="detail-aside">
                         <div className="aside-box">
                             <h2>What happens next</h2>
-                            <ol className="mt-4 grid gap-4">
-                                {next.map(([t, d], i) => (
-                                    <li key={t} className="grid grid-cols-[2rem_1fr] gap-3">
-                                        <span className="grid h-8 w-8 place-items-center rounded-full border-2 border-ink text-sm font-bold">{i + 1}</span>
+                            <ol className="next-steps">
+                                {next.map(([t, d]) => (
+                                    <li key={t}>
                                         <div>
-                                            <h3 className="font-semibold">{t}</h3>
-                                            <p className="small muted mt-1">{d}</p>
+                                            <h3>{t}</h3>
+                                            <p>{d}</p>
                                         </div>
                                     </li>
                                 ))}
                             </ol>
                         </div>
-                        <div className="aside-box">
+                        <div className="aside-box aside-dark">
                             <h2>Rather talk it through?</h2>
-                            <a href={PHONE_HREF} className="btn btn-line btn-block mt-4">{PHONE}</a>
+                            <a href={PHONE_HREF} className="btn btn-line-light btn-block mt-5"><PhoneIcon /> {PHONE}</a>
                             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-block mt-2"><WhatsAppIcon /> WhatsApp</a>
                         </div>
                     </aside>

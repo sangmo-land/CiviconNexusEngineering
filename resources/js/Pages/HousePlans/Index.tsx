@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { PlanSpecs, formatPrice } from '@/Components/PlanSpecs';
 import SEOHead from '@/Components/SEOHead';
-import { Media, PageHeader, Pagination, ReachUs, storageUrl } from '@/Components/ui';
+import { Arrow, Media, PageHeader, Pagination, ReachUs, storageUrl } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
 import type { HousePlan, Meta, PaginatedData } from '@/types';
 
@@ -15,12 +15,14 @@ export default function HousePlansIndex({ meta, housePlans }: HousePlansIndexPro
         <Layout>
             <SEOHead meta={meta} />
             <PageHeader
-                title="House plans"
+                kicker="Ready to build"
+                title={<>House <em>plans</em></>}
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'House plans' }]}
                 description="Ready-made house designs you can download as a PDF. We can adapt any of them to your plot and budget, or draw one from scratch."
+                image="/images/slide-mbalgong-front.webp"
             />
 
-            <section className="sec bg-paper">
+            <section className="sec bg-tint">
                 <div className="wrap">
                     {housePlans.data.length ? (
                         <div className="grid-cards">
@@ -30,7 +32,10 @@ export default function HousePlansIndex({ meta, housePlans }: HousePlansIndexPro
                                     <div className="card-body">
                                         <h2>{plan.title}</h2>
                                         <PlanSpecs plan={plan} />
-                                        <p className="price mt-auto pt-2">{formatPrice(plan.price)}</p>
+                                        <div className="mt-auto flex items-center justify-between gap-4 border-t border-line pt-4">
+                                            <p className="price">{formatPrice(plan.price)}</p>
+                                            <span className="link-more">View plan <Arrow size={16} /></span>
+                                        </div>
                                     </div>
                                 </Link>
                             ))}

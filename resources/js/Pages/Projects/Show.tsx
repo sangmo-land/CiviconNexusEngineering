@@ -54,13 +54,13 @@ export default function ProjectShow({ meta, project }: ProjectShowProps) {
                 )}
                 <div className="wrap phero-inner">
                     <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'Projects', href: '/projects' }, { label: title }]} />
-                    <p className="caps">{project.project_type}</p>
+                    {project.project_type && <p className="kicker">{project.project_type}</p>}
                     <h1 id="project-title" className="h1">{title}</h1>
-                    <p className="lede">{project.location}</p>
+                    {project.location && <p className="lede">{project.location}</p>}
                 </div>
             </section>
 
-            <section className="facts-band" aria-label="Project details">
+            <section aria-label="Project details">
                 <div className="wrap"><ProjectFacts project={project} /></div>
             </section>
 
@@ -68,18 +68,18 @@ export default function ProjectShow({ meta, project }: ProjectShowProps) {
                 <section className="sec" aria-labelledby="about-title">
                     <div className="wrap detail-grid">
                         <div>
-                            <p className="caps">The project</p>
-                            <h2 id="about-title" className="h2 mt-3">About this building</h2>
-                            <div className="prose mt-6" dangerouslySetInnerHTML={{ __html: project.description }} />
+                            <p className="kicker">The project</p>
+                            <h2 id="about-title" className="h2 mt-4">About this <em>building</em></h2>
+                            <div className="prose mt-8" dangerouslySetInnerHTML={{ __html: project.description }} />
                         </div>
                         <aside className="detail-aside">
                             <div className="aside-box aside-dark">
                                 <h2>Building something similar?</h2>
                                 <p className="mt-2 muted">The same engineers can look at your plot and your plans.</p>
-                                <div className="mt-5 grid gap-2">
-                                    <Link href="/quote-request" className="btn btn-primary btn-block">Request a quote</Link>
+                                <div className="mt-6 grid gap-2">
+                                    <Link href="/quote-request" className="btn btn-orange btn-block">Request a quote</Link>
                                     <a href={PHONE_HREF} className="btn btn-line-light btn-block">{PHONE}</a>
-                                    <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mt-1 text-center font-semibold underline underline-offset-4">or message us on WhatsApp</a>
+                                    <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mt-2 text-center text-sm font-semibold underline underline-offset-4">or message us on WhatsApp</a>
                                 </div>
                             </div>
                         </aside>
@@ -88,13 +88,13 @@ export default function ProjectShow({ meta, project }: ProjectShowProps) {
             )}
 
             {photos.length > 0 && (
-                <section className="sec bg-paper" aria-labelledby="photos-title">
+                <section className="sec bg-tint" aria-labelledby="photos-title">
                     <div className="wrap">
                         <div className="sec-head">
                             <div>
-                                <p className="caps">Gallery</p>
+                                <p className="kicker">Gallery</p>
                                 <h2 id="photos-title" className="h2">Design and site photos</h2>
-                                <p>{photos.length} images, in the order they were added. Select one to enlarge it.</p>
+                                <p>{photos.length} {photos.length === 1 ? 'image' : 'images'}, in the order they were added. Select one to enlarge it.</p>
                             </div>
                             <Link href="/projects" className="link-more"><Arrow className="rotate-180" size={16} /> All projects</Link>
                         </div>

@@ -14,12 +14,14 @@ export default function ProjectsIndex({ meta, projects }: ProjectsIndexProps) {
         <Layout>
             <SEOHead meta={meta} />
             <PageHeader
-                title="Our projects"
+                kicker="Selected work"
+                title={<>Our <em>projects</em></>}
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Projects' }]}
                 description="Buildings we have designed, built or supervised in and around Yaoundé — each with its design and the photos taken on site."
+                image="/images/slide-mbalgong-front.webp"
             />
 
-            <section className="sec bg-grey">
+            <section className="sec">
                 <div className="wrap">
                     {projects.data.length ? (
                         <div className="pgrid">

@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import SEOHead from '@/Components/SEOHead';
-import { Arrow, PHONE, PHONE_HREF, PageHeader, ReachUs, WHATSAPP_URL } from '@/Components/ui';
+import { Arrow, PHONE, PHONE_HREF, PageHeader, ReachUs, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
 import Layout from '@/Layouts/Layout';
 import type { Meta, Service } from '@/types';
 
@@ -14,9 +14,11 @@ export default function ServiceShow({ meta, service }: ServiceShowProps) {
         <Layout>
             <SEOHead meta={meta} />
             <PageHeader
+                kicker="Service"
                 title={service.title}
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Services', href: '/services' }, { label: service.title }]}
                 description={service.short_description}
+                image="/images/frame-mbalgong.webp"
             />
 
             <section className="sec">
@@ -31,13 +33,13 @@ export default function ServiceShow({ meta, service }: ServiceShowProps) {
                         <div className="aside-box">
                             <h2>Talk to an engineer</h2>
                             <p className="mt-2 muted">Tell us about your plot and what you want to build.</p>
-                            <div className="mt-4 grid gap-2">
+                            <div className="mt-5 grid gap-2">
                                 <Link href="/quote-request" className="btn btn-primary btn-block">Request a quote</Link>
                                 <a href={PHONE_HREF} className="btn btn-line btn-block">{PHONE}</a>
-                                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="link mt-1 text-center">or message us on WhatsApp</a>
+                                <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-wa btn-block"><WhatsAppIcon /> WhatsApp</a>
                             </div>
                         </div>
-                        <p className="mt-4"><Link href="/services" className="link-more"><Arrow className="rotate-180" size={16} /> All services</Link></p>
+                        <p className="mt-5"><Link href="/services" className="link-more"><Arrow className="rotate-180" size={16} /> All services</Link></p>
                     </aside>
                 </div>
             </section>

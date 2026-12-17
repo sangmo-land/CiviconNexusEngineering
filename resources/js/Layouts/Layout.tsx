@@ -24,14 +24,14 @@ export default function Layout({ children }: { children: ReactNode }) {
     const [scrolled, setScrolled] = useState(false);
     const menuButton = useRef<HTMLButtonElement>(null);
 
-    // Public pages open on a dark image or band, so the header sits transparently over it
-    // and turns solid on scroll. The internal Site Work screens (apart from its index) keep
-    // a solid header in the page flow.
+    // Every public page opens on a dark hero or page header, so the header sits
+    // transparently over it and turns white once the page scrolls. The internal
+    // Site Work screens (apart from their index) keep a white header in the flow.
     const overlay = !component.startsWith('SiteWork/') || component === 'SiteWork/Index';
 
     useEffect(() => router.on('navigate', () => setOpen(false)), []);
     useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 40);
+        const onScroll = () => setScrolled(window.scrollY > 48);
         onScroll();
         window.addEventListener('scroll', onScroll, { passive: true });
         return () => window.removeEventListener('scroll', onScroll);
@@ -53,7 +53,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             >
                 <div className="wrap hdr-bar">
                     <Link href="/" className="brand" aria-label={`${COMPANY}, home`}>
-                        <img src="/images/logo.png" alt="" width={44} height={48} />
+                        <img src="/images/logo.png" alt="" width={42} height={46} />
                         <span>
                             <span className="brand-name">Civicon Nexus</span>
                             <span className="brand-sub">Engineering &amp; Construction</span>
@@ -92,7 +92,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                         </ul>
                         <div className="menu-contact">
                             <Link href="/quote-request" className="btn btn-primary btn-block">Request a quote</Link>
-                            <a href={PHONE_HREF} className="btn btn-line-light btn-block"><PhoneIcon /> {PHONE}</a>
+                            <a href={PHONE_HREF} className="btn btn-line btn-block"><PhoneIcon /> {PHONE}</a>
                         </div>
                     </div>
                 </div>
@@ -104,7 +104,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                 <div className="wrap ftr-grid">
                     <div>
                         <Link href="/" className="ftr-brand">
-                            <img src="/images/logo.png" alt="" width={40} height={43} />
+                            <img src="/images/logo.png" alt="" width={42} height={46} />
                             {COMPANY}
                         </Link>
                         <p className="mt-4 max-w-xs">

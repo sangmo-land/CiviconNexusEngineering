@@ -62,6 +62,28 @@ export const FoundationIcon = icon(<><path d="M2 12h20" strokeDasharray="2 2.5" 
 export const CraneIcon = icon(<><path d="M6 21V3M3 21h6M6 5h15M6 3l4 2M17 5v5" /><path d="M15.5 10h3v2.5h-3z" /></>);
 /** Supervision: a checked clipboard. */
 export const ClipboardIcon = icon(<><path d="M9 4h6v3H9z" /><path d="M15 5h3v16H6V5h3" /><path d="M9 13l2 2 4-4" /></>);
+/** Site planning: a location pin. */
+export const PinIcon = icon(<><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>);
+/** Roads and bridges: an arch bridge. */
+export const BridgeIcon = icon(<><path d="M2 8h20M4 8v12M20 8v12" /><path d="M4 18a8 8 0 0 1 16 0" /></>);
+/** House plans: a floor plan. */
+export const PlanIcon = icon(<><path d="M3 3h18v18H3z" /><path d="M3 10h8v11M11 14h10M15 3v7" /></>);
+
+/** Services are named in the admin; pick a line icon from the words in the title. */
+export function ServiceIcon({ title, size = 24 }: { title: string; size?: number }) {
+    const t = title.toLowerCase();
+    // Order matters: "construction" contains "struct", "site planning" contains "plan".
+    const rules: [RegExp, typeof FrameIcon][] = [
+        [/found/, FoundationIcon],
+        [/road|bridge|route|pont/, BridgeIcon],
+        [/site|plann|survey|topo/, PinIcon],
+        [/construct|manag|build|supervis/, CraneIcon],
+        [/struct|calcul/, FrameIcon],
+        [/plan|draw|archi|design/, PlanIcon],
+    ];
+    const Icon = rules.find(([re]) => re.test(t))?.[1] ?? ClipboardIcon;
+    return <Icon size={size} />;
+}
 
 /* ================================================================ helpers */
 
@@ -110,23 +132,40 @@ export function Crumbs({ items }: { items: { label: string; href?: string }[] })
     );
 }
 
+/**
+ * Dark page header that every inner page opens with; the site header sits over it.
+ * `image` puts a darkened photo behind the title.
+ */
 export function PageHeader({
     title,
     description,
     crumbs,
+    kicker,
+    label,
+    image,
     children,
 }: {
-    title: string;
+    title: ReactNode;
     description?: ReactNode;
     crumbs?: { label: string; href?: string }[];
-    children?: ReactNode;
-    /** @deprecated kept for the Site Work pages; not displayed */
+    kicker?: string;
+    /** Older name for `kicker`, still used by the Site Work pages. */
     label?: string;
+    image?: string;
+    children?: ReactNode;
 }) {
+    const eyebrow = kicker ?? label;
     return (
         <header className="phead">
+            {image && (
+                <>
+                    <div className="phead-media" aria-hidden="true"><img src={image} alt="" /></div>
+                    <div className="phead-shade" aria-hidden="true" />
+                </>
+            )}
             <div className="wrap">
                 {crumbs && <Crumbs items={crumbs} />}
+                {eyebrow && <p className="kicker">{eyebrow}</p>}
                 <h1 className="h1">{title}</h1>
                 {description && <p className="lede">{description}</p>}
                 {children}
@@ -182,7 +221,7 @@ export function ProjectFacts({ project }: { project: Project }) {
     if (project.role) rows.push(['Our role', project.role]);
     if (project.location) rows.push(['Location', project.location]);
     if (project.start_year) rows.push(['Started', project.start_year]);
-    rows.push(['Status', <span className={`status ${status.live ? 'status-live' : ''}`}>{status.text}</span>]);
+    rows.push(['Status', <span className={`tag ${status.live ? 'tag-live' : 'tag-done'}`}>{status.text}</span>]);
 
     return (
         <dl className="facts">
@@ -198,9 +237,9 @@ export function ProjectFacts({ project }: { project: Project }) {
 
 /* ================================================================ get in touch */
 
-/** Closing contact block used at the foot of every public page. */
+/** Closing contact block (dark) used at the foot of every public page. */
 export function ReachUs({
-    title,
+    title = 'Tell us about your plot.',
     text = 'Tell us where your plot is, what you want to build and when. An engineer will answer, in English or French.',
 }: {
     title?: string;
@@ -209,30 +248,24 @@ export function ReachUs({
     return (
         <section className="talk sec" aria-labelledby="talk-title">
             <div className="wrap talk-grid">
-                <h2 id="talk-title" className="talk-title">Let’s talk<span>.</span></h2>
                 <div>
-                    {title && <p className="h3" style={{ color: 'var(--white)', marginBottom: '0.75rem' }}>{title}</p>}
-                    <p>{text}</p>
+                    <p className="kicker">Start your project</p>
+                    <h2 id="talk-title" className="talk-title">{title}</h2>
+                    <p className="talk-text">{text}</p>
                     <a href={PHONE_HREF} className="talk-phone">{PHONE}</a>
                     <div className="talk-actions">
-                        <Link href="/quote-request" className="btn btn-primary">Request a quote <Arrow /></Link>
-                        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-line-light"><WhatsAppIcon /> WhatsApp</a>
+                        <Link href="/quote-request" className="btn btn-orange">Request a quote <Arrow /></Link>
+                        <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-wa"><WhatsAppIcon /> WhatsApp us</a>
                     </div>
-                    <dl className="talk-details">
-                        <div>
-                            <dt>Office</dt>
-                            <dd><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">{OFFICE}</a></dd>
-                        </div>
-                        <div>
-                            <dt>Hours</dt>
-                            <dd>Mon–Fri 08:00–18:00<br />Sat 09:00–14:00</dd>
-                        </div>
-                        <div>
-                            <dt>Email</dt>
-                            <dd><a href={`mailto:${EMAIL}`}>{EMAIL.split('@')[0]}@<wbr />{EMAIL.split('@')[1]}</a></dd>
-                        </div>
-                    </dl>
                 </div>
+                <dl className="talk-details">
+                    <dt>Office</dt>
+                    <dd><a href={MAPS_URL} target="_blank" rel="noopener noreferrer">{OFFICE}</a></dd>
+                    <dt>Email</dt>
+                    <dd><a href={`mailto:${EMAIL}`}>{EMAIL.split('@')[0]}@<wbr />{EMAIL.split('@')[1]}</a></dd>
+                    <dt>Hours</dt>
+                    <dd>{HOURS.map(([d, h]) => <span key={d} className="block">{d}: {h}</span>)}</dd>
+                </dl>
             </div>
         </section>
     );

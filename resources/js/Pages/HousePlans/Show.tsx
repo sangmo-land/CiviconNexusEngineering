@@ -28,19 +28,20 @@ export default function HousePlanShow({ meta, housePlan }: HousePlanShowProps) {
             <header className="phead">
                 <div className="wrap">
                     <Crumbs items={[{ label: 'Home', href: '/' }, { label: 'House plans', href: '/plans' }, { label: housePlan.title }]} />
-                    <div className="split">
-                        <Media src={storageUrl(housePlan.preview_image)} alt={housePlan.title} ratio="4 / 3" eager className="rounded-lg shadow-lg" />
+                    <div className="plan-head">
+                        <Media src={storageUrl(housePlan.preview_image)} alt={housePlan.title} ratio="4 / 3" eager className="media-rounded" />
                         <div>
-                            <h1 className="h1">{housePlan.title}</h1>
-                            <p className="price mt-4" style={{ fontSize: '1.6rem' }}>{formatPrice(housePlan.price)}</p>
-                            <div className="mt-6"><PlanSpecs plan={housePlan} large /></div>
+                            <p className="kicker">House plan</p>
+                            <h1 className="h2">{housePlan.title}</h1>
+                            <p className="price mt-4" style={{ fontSize: '2rem' }}>{formatPrice(housePlan.price)}</p>
+                            <div className="mt-6 border-t border-white/10 pt-6"><PlanSpecs plan={housePlan} large /></div>
                             <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                                <button type="button" className="btn btn-primary" onClick={() => dialog.current?.showModal()}>
+                                <button type="button" className="btn btn-orange" onClick={() => dialog.current?.showModal()}>
                                     Download the PDF
                                 </button>
-                                <Link href="/quote-request" className="btn btn-line">Have it adapted</Link>
+                                <Link href="/quote-request" className="btn btn-line-light">Have it adapted</Link>
                             </div>
-                            <p className="small muted mt-3">We ask for your email before the download starts.</p>
+                            <p className="small mt-3" style={{ color: 'var(--on-dark-2)' }}>We ask for your email before the download starts.</p>
                         </div>
                     </div>
                 </div>
@@ -50,16 +51,20 @@ export default function HousePlanShow({ meta, housePlan }: HousePlanShowProps) {
                 <section className="sec">
                     <div className="wrap detail-grid">
                         <div>
-                            <h2 className="h2">About this plan</h2>
-                            <div className="prose mt-6" dangerouslySetInnerHTML={{ __html: housePlan.description }} />
+                            <p className="kicker">The design</p>
+                            <h2 className="h2 mt-4">About this <em>plan</em></h2>
+                            <div className="prose mt-8" dangerouslySetInnerHTML={{ __html: housePlan.description }} />
                         </div>
                         <aside className="detail-aside">
                             <div className="aside-box">
                                 <h2>Building it in Cameroon?</h2>
                                 <p className="mt-2 muted">We can adjust this plan to your plot and soil, calculate the structure and price the construction.</p>
-                                <a href={PHONE_HREF} className="btn btn-line btn-block mt-4">{PHONE}</a>
+                                <div className="mt-5 grid gap-2">
+                                    <Link href="/quote-request" className="btn btn-primary btn-block">Request a quote</Link>
+                                    <a href={PHONE_HREF} className="btn btn-line btn-block">{PHONE}</a>
+                                </div>
                             </div>
-                            <p className="mt-4"><Link href="/plans" className="link-more"><Arrow className="rotate-180" size={16} /> All house plans</Link></p>
+                            <p className="mt-5"><Link href="/plans" className="link-more"><Arrow className="rotate-180" size={16} /> All house plans</Link></p>
                         </aside>
                     </div>
                 </section>
