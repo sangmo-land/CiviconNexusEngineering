@@ -40,7 +40,11 @@ export default function SiteWorkIndex({ meta, projects, recentLogs }: SiteWorkIn
                 title="Site work logs"
                 crumbs={[{ label: 'Home', href: '/' }, { label: 'Site work' }]}
                 description="Daily reports of construction activity, crews and materials — organised by project."
-            />
+            >
+                <p className="mt-6">
+                    <Link href="/site-work/visits" className="btn btn-line-light btn-sm">Website visits <Arrow size={16} /></Link>
+                </p>
+            </PageHeader>
 
             <section className="sec" aria-labelledby="sw-projects">
                 <div className="wrap">

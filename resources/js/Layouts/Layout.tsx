@@ -1,6 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { COMPANY, EMAIL, HOURS, MAPS_URL, OFFICE, PHONE, PHONE_HREF, PhoneIcon, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
+import { Arrow, COMPANY, EMAIL, HOURS, MAPS_URL, OFFICE, PHONE, PHONE_HREF, PhoneIcon, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
 
 const nav = [
     { href: '/projects', label: 'Projects' },
@@ -67,7 +67,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                     </nav>
 
                     <a href={PHONE_HREF} className="hdr-phone">{PHONE}</a>
-                    <Link href="/quote-request" className="btn btn-primary btn-sm hdr-cta">Get a quote</Link>
+                    <Link href="/quote-request" className="btn btn-primary btn-sm hdr-cta">Get a quote <Arrow size={15} /></Link>
 
                     <button
                         ref={menuButton}
@@ -77,6 +77,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                         aria-controls="menu"
                         onClick={() => setOpen((v) => !v)}
                     >
+                        <span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>
                         {open ? 'Close' : 'Menu'}
                     </button>
                 </div>

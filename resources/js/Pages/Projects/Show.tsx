@@ -94,16 +94,34 @@ export default function ProjectShow({ meta, project }: ProjectShowProps) {
                             <div>
                                 <p className="kicker">Gallery</p>
                                 <h2 id="photos-title" className="h2">Design and site photos</h2>
-                                <p>{photos.length} {photos.length === 1 ? 'image' : 'images'}, in the order they were added. Select one to enlarge it.</p>
+                                <p>{photos.length} {photos.length === 1 ? 'image' : 'images'} from design to site.</p>
                             </div>
-                            <Link href="/projects" className="link-more"><Arrow className="rotate-180" size={16} /> All projects</Link>
-                        </div>
-                        <div className="gallery">
-                            {photos.map((img, i) => (
-                                <button key={img.id} id={`photo-${i + 1}`} type="button" onClick={() => setSelected(i)} aria-label={`Enlarge image ${i + 1}`}>
-                                    <img src={images[i].src} alt={images[i].alt} loading="lazy" decoding="async" />
+                            {photos.length > 1 && (
+                                <button type="button" className="link-more" onClick={() => setSelected(0)}>
+                                    View all {photos.length} photos <Arrow size={16} />
                                 </button>
-                            ))}
+                            )}
+                        </div>
+                        <div className="gallery" data-count={Math.min(photos.length, 5)}>
+                            {photos.slice(0, 5).map((img, i) => {
+                                const more = i === 4 && photos.length > 5 ? photos.length - 4 : 0;
+                                return (
+                                    <button
+                                        key={img.id}
+                                        type="button"
+                                        onClick={() => setSelected(i)}
+                                        aria-label={more ? `View all ${photos.length} photos` : `Enlarge photo ${i + 1} of ${photos.length}`}
+                                    >
+                                        <img src={images[i].src} alt={more ? '' : images[i].alt} loading="lazy" decoding="async" />
+                                        {more > 0 && (
+                                            <span className="gallery-more" aria-hidden="true">
+                                                <strong>+{more}</strong>
+                                                <span>View all photos</span>
+                                            </span>
+                                        )}
+                                    </button>
+                                );
+                            })}
                         </div>
                     </div>
                 </section>

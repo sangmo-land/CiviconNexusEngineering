@@ -8,6 +8,7 @@ use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\QuoteRequestController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\SiteVisitController;
 use App\Http\Controllers\SiteWorkController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
@@ -50,6 +51,7 @@ Route::post('/quote-request', [QuoteRequestController::class, 'store'])->name('q
 
 // Site Work
 Route::get('/site-work', [SiteWorkController::class, 'index'])->name('site-work.index');
+Route::get('/site-work/visits', [SiteVisitController::class, 'index'])->name('site-work.visits');
 Route::get('/site-work/project/{project}', [SiteWorkController::class, 'projectLogs'])->name('site-work.project');
 Route::get('/site-work/project/{project}/create', [SiteWorkController::class, 'create'])->name('site-work.create');
 Route::post('/site-work/project/{project}', [SiteWorkController::class, 'store'])->name('site-work.store');
