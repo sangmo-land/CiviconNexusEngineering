@@ -86,6 +86,14 @@ class SiteVisitTest extends TestCase
             ->assertInertia(fn (Assert $page) => $page->where('siteVisits', 3));
     }
 
+    public function test_admin_button_only_shows_for_signed_in_users(): void
+    {
+        $this->get('/services')->assertInertia(fn (Assert $page) => $page->where('isAdmin', false));
+
+        $this->actingAs(\App\Models\User::factory()->create())
+            ->get('/services')->assertInertia(fn (Assert $page) => $page->where('isAdmin', true));
+    }
+
     public function test_stats_page_shows_totals(): void
     {
         SiteVisit::create(['visited_at' => now(), 'path' => '/', 'visitor' => str_repeat('a', 64), 'source' => 'live']);

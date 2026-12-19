@@ -46,6 +46,8 @@ class HandleInertiaRequests extends Middleware
                 'error' => fn () => $request->session()->get('error'),
             ],
             'siteVisits' => fn () => $this->siteVisits(),
+            // Signed in to the Filament admin (/admin): show an Admin button in the header.
+            'isAdmin' => fn () => $request->user() !== null,
         ];
     }
 

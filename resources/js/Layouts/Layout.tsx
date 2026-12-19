@@ -18,7 +18,7 @@ function current(path: string, href: string) {
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
-    const { url, component, props } = usePage<{ siteVisits?: number | null }>();
+    const { url, component, props } = usePage<{ siteVisits?: number | null; isAdmin?: boolean }>();
     const path = url.split('?')[0];
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
@@ -42,6 +42,12 @@ export default function Layout({ children }: { children: ReactNode }) {
         hovered.current = el;
         placeHighlight();
     };
+    // Appear in place on page load; only slide once the pointer moves it.
+    const [glideReady, setGlideReady] = useState(false);
+    useEffect(() => {
+        const id = requestAnimationFrame(() => requestAnimationFrame(() => setGlideReady(true)));
+        return () => cancelAnimationFrame(id);
+    }, []);
     useEffect(() => {
         hovered.current = null;
         placeHighlight();
@@ -85,7 +91,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
                         <nav className="nav" aria-label="Main" ref={navRef} onMouseLeave={() => moveHighlight(null)}>
                             <span
-                                className="nav-glide"
+                                className={`nav-glide${glideReady ? '' : ' is-static'}`}
                                 aria-hidden="true"
                                 style={{ transform: `translateX(${glide.x}px)`, width: glide.w, opacity: glide.show ? 1 : 0 }}
                             />
@@ -103,6 +109,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                             ))}
                         </nav>
 
+                        {props.isAdmin && <a href="/admin" className="hdr-admin">Admin</a>}
                         <Link href="/quote-request" className="hdr-cta">Get a quote <Arrow size={15} /></Link>
 
                         <button
@@ -183,7 +190,15 @@ export default function Layout({ children }: { children: ReactNode }) {
                                 <strong>{props.siteVisits.toLocaleString('en-US')}</strong> site visits
                             </span>
                         ) : null}
-                        <Link href="/site-work">Staff: site work log</Link>
+                        <span className="ftr-staff">
+                            <Link href="/site-work">Site work log</Link>
+                            <a href="/admin" className="ftr-admin">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                                    <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                                </svg>
+                                Admin
+                            </a>
+                        </span>
                     </div>
                 </div>
             </footer>
