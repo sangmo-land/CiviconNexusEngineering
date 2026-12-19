@@ -1,5 +1,5 @@
 import { Link, router, usePage } from '@inertiajs/react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Arrow, COMPANY, EMAIL, HOURS, MAPS_URL, OFFICE, PHONE, PHONE_HREF, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
 
 const nav = [
@@ -28,6 +28,28 @@ export default function Layout({ children }: { children: ReactNode }) {
     // transparently over it and turns white once the page scrolls. The internal
     // Site Work screens (apart from their index) keep a white header in the flow.
     const overlay = !component.startsWith('SiteWork/') || component === 'SiteWork/Index';
+
+    // One highlight glides between the nav links under the pointer and rests on
+    // the current page's link when the pointer leaves.
+    const navRef = useRef<HTMLElement>(null);
+    const [glide, setGlide] = useState({ x: 0, w: 0, show: false });
+    const hovered = useRef<HTMLElement | null>(null);
+    const placeHighlight = useCallback(() => {
+        const target = hovered.current ?? navRef.current?.querySelector<HTMLElement>('a[aria-current]') ?? null;
+        setGlide((g) => (target ? { x: target.offsetLeft, w: target.offsetWidth, show: true } : { ...g, show: false }));
+    }, []);
+    const moveHighlight = (el: HTMLElement | null) => {
+        hovered.current = el;
+        placeHighlight();
+    };
+    useEffect(() => {
+        hovered.current = null;
+        placeHighlight();
+        // Link widths change once the web font loads and when the window resizes.
+        document.fonts?.ready.then(placeHighlight);
+        window.addEventListener('resize', placeHighlight);
+        return () => window.removeEventListener('resize', placeHighlight);
+    }, [path, placeHighlight]);
 
     useEffect(() => router.on('navigate', () => setOpen(false)), []);
     useEffect(() => {
@@ -61,9 +83,23 @@ export default function Layout({ children }: { children: ReactNode }) {
                             </span>
                         </Link>
 
-                        <nav className="nav" aria-label="Main">
+                        <nav className="nav" aria-label="Main" ref={navRef} onMouseLeave={() => moveHighlight(null)}>
+                            <span
+                                className="nav-glide"
+                                aria-hidden="true"
+                                style={{ transform: `translateX(${glide.x}px)`, width: glide.w, opacity: glide.show ? 1 : 0 }}
+                            />
                             {nav.map((l) => (
-                                <Link key={l.href} href={l.href} aria-current={current(path, l.href)}>{l.label}</Link>
+                                <Link
+                                    key={l.href}
+                                    href={l.href}
+                                    aria-current={current(path, l.href)}
+                                    onMouseEnter={(e) => moveHighlight(e.currentTarget)}
+                                    onFocus={(e) => moveHighlight(e.currentTarget)}
+                                    onBlur={() => moveHighlight(null)}
+                                >
+                                    {l.label}
+                                </Link>
                             ))}
                         </nav>
 
