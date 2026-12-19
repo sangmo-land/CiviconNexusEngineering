@@ -74,6 +74,18 @@ class SiteVisitTest extends TestCase
         $this->assertTrue(\Illuminate\Support\Facades\DB::table('migrations')->where('migration', '2026_12_19_000001_create_site_visits_table')->exists());
     }
 
+    public function test_footer_counts_one_visit_per_visitor_per_day(): void
+    {
+        foreach (['2026-12-01 09:00', '2026-12-01 15:00', '2026-12-02 09:00'] as $at) {
+            SiteVisit::create(['visited_at' => $at, 'path' => '/', 'visitor' => str_repeat('a', 64), 'source' => 'live']);
+        }
+        SiteVisit::create(['visited_at' => '2026-12-01 10:00', 'path' => '/', 'visitor' => str_repeat('b', 64), 'source' => 'live']);
+
+        // The request itself is recorded after the props are built, so it isn't in the total yet.
+        $this->withHeaders(['User-Agent' => 'Googlebot'])->get('/services')
+            ->assertInertia(fn (Assert $page) => $page->where('siteVisits', 3));
+    }
+
     public function test_stats_page_shows_totals(): void
     {
         SiteVisit::create(['visited_at' => now(), 'path' => '/', 'visitor' => str_repeat('a', 64), 'source' => 'live']);

@@ -1,6 +1,6 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Arrow, COMPANY, EMAIL, HOURS, MAPS_URL, OFFICE, PHONE, PHONE_HREF, PhoneIcon, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
+import { Arrow, COMPANY, EMAIL, HOURS, MAPS_URL, OFFICE, PHONE, PHONE_HREF, WHATSAPP_URL, WhatsAppIcon } from '@/Components/ui';
 
 const nav = [
     { href: '/projects', label: 'Projects' },
@@ -18,7 +18,7 @@ function current(path: string, href: string) {
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
-    const { url, component } = usePage();
+    const { url, component, props } = usePage<{ siteVisits?: number | null }>();
     const path = url.split('?')[0];
     const [open, setOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
@@ -51,39 +51,38 @@ export default function Layout({ children }: { children: ReactNode }) {
                     }
                 }}
             >
-                <div className="wrap hdr-bar">
-                    <Link href="/" className="brand" aria-label={`${COMPANY}, home`}>
-                        <img src="/images/logo.png" alt="" width={42} height={46} />
-                        <span>
-                            <span className="brand-name">Civicon Nexus</span>
-                            <span className="brand-sub">Engineering &amp; Construction</span>
-                        </span>
-                    </Link>
+                <div className="hdr-shell">
+                    <div className="hdr-bar">
+                        <Link href="/" className="brand" aria-label={`${COMPANY}, home`}>
+                            <img src="/images/logo.png" alt="" width={40} height={44} />
+                            <span>
+                                <span className="brand-name">Civicon Nexus</span>
+                                <span className="brand-sub">Engineering &amp; Construction</span>
+                            </span>
+                        </Link>
 
-                    <nav className="nav" aria-label="Main">
-                        {nav.map((l) => (
-                            <Link key={l.href} href={l.href} aria-current={current(path, l.href)}>{l.label}</Link>
-                        ))}
-                    </nav>
+                        <nav className="nav" aria-label="Main">
+                            {nav.map((l) => (
+                                <Link key={l.href} href={l.href} aria-current={current(path, l.href)}>{l.label}</Link>
+                            ))}
+                        </nav>
 
-                    <a href={PHONE_HREF} className="hdr-phone">{PHONE}</a>
-                    <Link href="/quote-request" className="btn btn-primary btn-sm hdr-cta">Get a quote <Arrow size={15} /></Link>
+                        <Link href="/quote-request" className="hdr-cta">Get a quote <Arrow size={15} /></Link>
 
-                    <button
-                        ref={menuButton}
-                        type="button"
-                        className="menu-btn"
-                        aria-expanded={open}
-                        aria-controls="menu"
-                        onClick={() => setOpen((v) => !v)}
-                    >
-                        <span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>
-                        {open ? 'Close' : 'Menu'}
-                    </button>
-                </div>
+                        <button
+                            ref={menuButton}
+                            type="button"
+                            className="menu-btn"
+                            aria-expanded={open}
+                            aria-controls="menu"
+                            aria-label={open ? 'Close menu' : 'Open menu'}
+                            onClick={() => setOpen((v) => !v)}
+                        >
+                            <span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>
+                        </button>
+                    </div>
 
-                <div id="menu" className="menu" hidden={!open}>
-                    <div className="wrap">
+                    <div id="menu" className="menu" hidden={!open}>
                         <ul>
                             {[{ href: '/', label: 'Home' }, ...nav].map((l) => (
                                 <li key={l.href}>
@@ -92,8 +91,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                             ))}
                         </ul>
                         <div className="menu-contact">
-                            <Link href="/quote-request" className="btn btn-primary btn-block">Request a quote</Link>
-                            <a href={PHONE_HREF} className="btn btn-line btn-block"><PhoneIcon /> {PHONE}</a>
+                            <Link href="/quote-request" className="hdr-cta">Request a quote <Arrow size={15} /></Link>
                         </div>
                     </div>
                 </div>
@@ -144,6 +142,11 @@ export default function Layout({ children }: { children: ReactNode }) {
                 <div className="wrap ftr-base">
                     <div>
                         <span>© {new Date().getFullYear()} {COMPANY}</span>
+                        {props.siteVisits ? (
+                            <span className="ftr-visits">
+                                <strong>{props.siteVisits.toLocaleString('en-US')}</strong> site visits
+                            </span>
+                        ) : null}
                         <Link href="/site-work">Staff: site work log</Link>
                     </div>
                 </div>

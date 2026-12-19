@@ -2,7 +2,11 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\SiteVisit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -41,6 +45,22 @@ class HandleInertiaRequests extends Middleware
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
             ],
+            'siteVisits' => fn () => $this->siteVisits(),
         ];
+    }
+
+    /**
+     * Total site visits for the footer counter: one visit = one visitor on one day,
+     * so reloading or opening several pages doesn't inflate it. Cached for 10 minutes.
+     */
+    private function siteVisits(): ?int
+    {
+        try {
+            return Cache::remember('footer.site_visits', 600, fn () => (int) DB::query()
+                ->fromSub(SiteVisit::query()->select('visitor')->selectRaw('DATE(visited_at) as day')->groupBy('visitor', 'day'), 'v')
+                ->count());
+        } catch (Throwable) {
+            return null; // table not created yet
+        }
     }
 }
