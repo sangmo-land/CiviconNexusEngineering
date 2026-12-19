@@ -63,6 +63,17 @@ class SiteVisitTest extends TestCase
         unlink($log);
     }
 
+    public function test_stats_page_creates_the_table_when_it_is_missing(): void
+    {
+        \Illuminate\Support\Facades\Schema::drop('site_visits');
+        \Illuminate\Support\Facades\DB::table('migrations')->where('migration', '2026_12_19_000001_create_site_visits_table')->delete();
+
+        $this->get('/site-work/visits')->assertOk();
+
+        $this->assertTrue(\Illuminate\Support\Facades\Schema::hasTable('site_visits'));
+        $this->assertTrue(\Illuminate\Support\Facades\DB::table('migrations')->where('migration', '2026_12_19_000001_create_site_visits_table')->exists());
+    }
+
     public function test_stats_page_shows_totals(): void
     {
         SiteVisit::create(['visited_at' => now(), 'path' => '/', 'visitor' => str_repeat('a', 64), 'source' => 'live']);
